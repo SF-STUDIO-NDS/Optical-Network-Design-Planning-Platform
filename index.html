@@ -1174,6 +1174,14 @@ footer {
   cursor: pointer; transition: background .2s;
 }
 .logout-btn:hover { background: rgba(248,113,113,.22); }
+.rm-wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap;padding:16px 20px;margin-bottom:14px;border:1px solid var(--bd);border-radius:var(--radius);background:var(--surface)}
+.rm-map{flex:0 1 auto;max-width:100%;line-height:0}
+.rm-map svg{display:block;max-width:100%;height:auto}
+.rm-side{flex:1 1 260px;min-width:240px}
+.rm-zoom{margin-top:2px;padding:5px 12px;font:inherit;font-size:var(--fs-sm);color:var(--txt);background:var(--surface2);border:1px solid var(--bd);border-radius:6px;cursor:pointer}
+.rm-sel{display:grid;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)}
+.rm-sel label{font-size:var(--fs-xs);font-weight:700;letter-spacing:.5px;color:var(--txt3)}
+.rm-sel select{width:100%;max-width:340px}
 </style>
 </head>
 <body class="light">
@@ -1255,9 +1263,9 @@ footer {
     <span class="tab-icon">◈</span>
     BKK-BKK
   </button>
-  <button type="button" class="tab" role="tab" id="tab-p4" aria-controls="p4" tabindex="-1" aria-selected="false" onclick="sw(4)" aria-label="North(Border)-South(Border)">
+  <button type="button" class="tab" role="tab" id="tab-p4" aria-controls="p4" tabindex="-1" aria-selected="false" onclick="sw(4)" aria-label="North(Border)-NorthEast(Border)">
     <span class="tab-icon">◈</span>
-    North(Border)-South(Border)
+    North(Border)-NorthEast(Border)
   </button>
   <div class="tabbar-divider" role="separator"></div>
   <button type="button" class="tab" role="tab" id="tab-p5" aria-controls="p5" tabindex="-1" aria-selected="false" onclick="sw(5)" aria-label="Card Specifications">
@@ -1409,6 +1417,8 @@ footer {
 
 
   <div id="val1" class="val-panel"></div>
+  <div class="sec mb"><div class="sec-dot"></div>Route Map — BKK-NorthEast(Border)</div>
+  <div id="routemap-1" class="route-map"></div>
   <div class="sec mb"><div class="sec-dot"></div>Topology Diagram — BKK-NorthEast(Border)</div>
   <div id="svc1"></div>
   <div class="diag-box"><button class="export-btn" onclick="exportPNG('c1','BKK-NorthEast(Border)-Topology')">⬇ Export PNG</button><canvas id="c1"></canvas></div>
@@ -1701,6 +1711,8 @@ footer {
 
 
   <div id="val2" class="val-panel"></div>
+  <div class="sec mb"><div class="sec-dot"></div>Route Map — BKK-South(Border)</div>
+  <div id="routemap-2" class="route-map"></div>
   <div class="sec mb"><div class="sec-dot"></div>Topology Diagram — BKK-South(Border)</div>
   <div id="svc2"></div>
   <div class="diag-box"><button class="export-btn" onclick="exportPNG('c2','BKK-South(Border)-Topology')">⬇ Export PNG</button><canvas id="c2"></canvas></div>
@@ -1901,6 +1913,8 @@ footer {
   </div>
 
   <div id="val3" class="val-panel"></div>
+  <div class="sec mb"><div class="sec-dot"></div>Route Map — BKK-BKK</div>
+  <div id="routemap-3" class="route-map"></div>
   <div class="sec mb"><div class="sec-dot"></div>Topology Diagram — BKK-BKK</div>
   <div id="svc3"></div>
   <div class="diag-box"><button class="export-btn" onclick="exportPNG('c3','BKK-BKK-Topology')">⬇ Export PNG</button><canvas id="c3"></canvas></div>
@@ -1975,7 +1989,7 @@ footer {
      OPTION 5 — 8 Regen
 ════════════════════════════════════════════════════ -->
 <div class="pane" id="p4" role="tabpanel" aria-labelledby="tab-p4" tabindex="0" hidden>
-  <div class="sec mb"><div class="sec-dot"></div>Configuration — North(Border)-South(Border) &nbsp;·&nbsp; Source › Regen A/B/C/D (Working) / Regen E/F/G/H (Protection) › Sink</div>
+  <div class="sec mb"><div class="sec-dot"></div>Configuration — North(Border)-NorthEast(Border) &nbsp;·&nbsp; Source › Regen A/B/C/D (Working) / Regen E/F/G/H (Protection) › Sink</div>
   <div class="cfg-card">
     <div class="cfg-row" style="grid-template-columns:repeat(10,1fr);gap:10px">
 
@@ -2153,12 +2167,14 @@ footer {
   </div>
 
   <div id="val5" class="val-panel"></div>
-  <div class="sec mb"><div class="sec-dot"></div>Topology Diagram — North(Border)-South(Border)</div>
+  <div class="sec mb"><div class="sec-dot"></div>Route Map — North(Border)-NorthEast(Border)</div>
+  <div id="routemap-5" class="route-map"></div>
+  <div class="sec mb"><div class="sec-dot"></div>Topology Diagram — North(Border)-NorthEast(Border)</div>
   <div id="svc5"></div>
-  <div class="diag-box"><button class="export-btn" onclick="exportPNG('c5','North(Border)-South(Border)-Topology')">⬇ Export PNG</button><canvas id="c5"></canvas></div>
+  <div class="diag-box"><button class="export-btn" onclick="exportPNG('c5','North(Border)-NorthEast(Border)-Topology')">⬇ Export PNG</button><canvas id="c5"></canvas></div>
   <div class="canvas-scroll-hint">← หมุนอุปกรณ์หรือขยายหน้าจอเพื่อดู Topology แบบเต็ม →</div>
 
-  <div class="sec mb"><div class="sec-dot"></div>Bill of Materials — North(Border)-South(Border)</div>
+  <div class="sec mb"><div class="sec-dot"></div>Bill of Materials — North(Border)-NorthEast(Border)</div>
   <div class="bom-wrap"><table><thead><tr>
     <th>#</th><th>Part Number</th><th>Description</th><th>Type</th>
     <th>Site</th><th style="text-align:center">Qty</th><th style="text-align:right">Unit Price (USD)</th><th style="text-align:right">Total (USD)</th><th>Notes</th><th style="text-align:center">Spare (QTY)</th><th style="text-align:right">Spare (USD)</th>
@@ -2167,7 +2183,7 @@ footer {
   <div class="sec mb"><div class="sec-dot"></div>Cost Summary — Cards Only</div>
   <div class="cost-grid" id="cg5"></div>
 
-  <div class="sec mb"><div class="sec-dot"></div>Fiber Span &amp; Link Budget — North(Border)-South(Border)</div>
+  <div class="sec mb"><div class="sec-dot"></div>Fiber Span &amp; Link Budget — North(Border)-NorthEast(Border)</div>
   <div class="span-panel">
     <div class="span-panel-title">📐 Span Distance Input</div>
 
@@ -4525,6 +4541,7 @@ function upd(){
   _run(buildBom1); _run(buildBom2); _run(buildBom3); _run(buildBom5);
   _run(validate1); _run(validate2); _run(validate3); _run(validate5);
   _run(svc1); _run(svc2); _run(svc3); _run(svc5);
+  _run(updRouteMaps);
 }
 
 /* ── Animation loop — only redraws the active topology canvas ── */
@@ -4657,12 +4674,14 @@ function fmDbm(v){ return (v>=0?'+':'')+v.toFixed(1)+' dBm'; }
    PMD : PMD_coeff × √L  via RSS  (ps)
 ───────────────────────────────────────────────────────────────────── */
 function calcSpanGeneric(opt, spanIds, protSpanIds){
-  const lc  = Math.max(0.10, Math.min(0.40, parseFloat(g('lc'+opt)?.value)||0.20));
-  const cl  = Math.max(0.0,  Math.min(3.0,  parseFloat(g('cl'+opt)?.value)||1.0));
-  const txP = Math.max(-10,  Math.min(20,   parseFloat(g('lbtx'+opt)?.value)||0));
-  const rxS = Math.max(-45,  Math.min(-10,  parseFloat(g('lbrx'+opt)?.value)||-28));
-  const ag  = Math.max(10,   Math.min(40,   parseFloat(g('lbag'+opt)?.value)||22));
-  const nf  = Math.max(3,    Math.min(15,   parseFloat(g('lbnf'+opt)?.value)||5));
+  // num(): ใช้ค่า default เฉพาะเมื่อช่องว่าง/ไม่ใช่ตัวเลข (ไม่ใช่เมื่อกรอก 0)
+  const num = (id, def) => { const v = parseFloat(g(id)?.value); return Number.isFinite(v) ? v : def; };
+  const lc  = Math.max(0.10, Math.min(0.40, num('lc'+opt, 0.20)));
+  const cl  = Math.max(0.0,  Math.min(3.0,  num('cl'+opt, 1.0)));
+  const txP = Math.max(-10,  Math.min(20,   num('lbtx'+opt, 0)));
+  const rxS = Math.max(-45,  Math.min(-10,  num('lbrx'+opt, -28)));
+  const ag  = Math.max(10,   Math.min(40,   num('lbag'+opt, 22)));
+  const nf  = Math.max(3,    Math.min(15,   num('lbnf'+opt, 5)));
   const na  = Math.max(0,    Math.min(30,   parseInt(g('lbna'+opt)?.value)||0));
   const cs  = (parseInt(g('lbcs'+opt)?.value)||50) === 100 ? 100 : 50;
   const ft  = g('ft'+opt)?.value || 'G652D';
@@ -4739,8 +4758,8 @@ function calcSpanGeneric(opt, spanIds, protSpanIds){
      Each EDFA adds ASE: P_ASE = NF × G × h×ν×Bref
      h×ν×Bref @ 1550nm, Bref=12.5GHz ≈ −58 dBm
      OSNR contribution of amp i:
-       osnr_i(dB) = P_out_i(dBm) − NF(dB) − (−58)
-       where P_out_i = txP − span_loss_i + ag
+       osnr_i(dB) = P_in_i(dBm) − NF(dB) − (−58)
+       where P_in_i = txP − span_loss_i   (amp input power; gain cancels)
      Accumulated ASE (RSS in linear):
        1/OSNR_acc = Σ(1/OSNR_i)  
   ─────────────────────────────────────────────────────────────── */
@@ -4750,8 +4769,8 @@ function calcSpanGeneric(opt, spanIds, protSpanIds){
   main.spans.forEach((km, i) => {
     if(km <= 0) return;
     const spanLoss = km * lc + cl;
-    const pOut     = txP - spanLoss + ag;   // amp output power (dBm) for this span
-    const osnrI_dB = pOut - nf - hv_dBm;    // = pOut - nf + 58
+    const pIn      = txP - spanLoss;        // amp INPUT power (dBm) — gain cancels out of OSNR
+    const osnrI_dB = pIn - nf - hv_dBm;     // = txP - spanLoss - NF + 58
     const osnrI_lin = Math.pow(10, osnrI_dB/10);
     osnrAccInvLin += 1 / osnrI_lin;
     const pct = Math.min(100, Math.max(0, (osnrI_dB/30)*100));
@@ -4943,7 +4962,7 @@ function initWdm(){
     const wl   = 299792.458/freq; // nm
     WDM_STATE[i] = { status:'available', label:'', freq:freq.toFixed(3), wl:wl.toFixed(2) };
   }
-  // Mark OSC channels (outside C-band payload, channel 0 and 95 as reserved example)
+  // Reserve ch 0 and 95 as guard-band example (editable in UI). Note: a real OSC (~1510 nm) sits outside the C-band and uses no C-band channel.
   WDM_STATE[0].status  = 'osc'; WDM_STATE[0].label  = 'OSC';
   WDM_STATE[95].status = 'osc'; WDM_STATE[95].label = 'OSC';
   drawWdm();
@@ -5084,6 +5103,104 @@ function updateWdmSummary(){
     </div>`).join('');
 }
 
+/* ══════════════ ROUTE MAP — ประเทศไทย (ขาว-ดำ) ══════════════
+   เส้นขอบ: Natural Earth 1:50m (public domain)
+   ชื่อไซต์ = ช่อง Site Name ของ Source / Sink · ปลายที่เป็น BKK ปักที่กรุงเทพฯ อัตโนมัติ
+   ปลายที่เป็น Border → เลือกจุดจาก dropdown · แก้รายการจุดได้ที่ RM_BORDER: [ชื่อไทย, English, lat, lon] */
+const TH_MAP = { minLon:97.373926, maxLat:20.424414, k:0.97425, s:28.40209, W:229, H:420,
+  d:'M144.8 248.5L144.3 251.4L142.8 250.2L143.1 248.7L143.7 248ZM139.8 239.6L139.9 240.3L138.5 239.8L136.4 239.8L135.7 235L136.8 235.2L138.5 237.2ZM28.6 355.7L28.3 357.8L27.2 357.7L26.1 359.1L25.5 359.2L24.6 355L25.7 349L26.2 348.2L27 349.7L29.4 350.4L28.4 353.9ZM76.1 3.1L75.8 4.7L76.5 5.1L80 1.3L81.5 1.1L83 2.4L84.6 5.2L86.3 6.8L87 7L87.7 9.5L86.9 12.2L83.7 19L84.3 22.2L86.9 24.7L90 26.3L93.3 25.8L95 25.1L96.4 23.8L99.4 23.1L104.6 24L106.2 24.9L106.4 26.6L105.8 31.1L106.6 34.4L108.1 37.9L108.3 41.1L104.9 51.3L101.6 56.3L101.7 57.3L104.1 60.7L104.5 62.5L104.3 64.8L103.5 67.9L97.8 80.7L99.1 81.9L103.2 83.6L105 83.1L111.8 76.8L119.4 72L120.9 70.2L121.8 67.9L123 67L124.6 67.5L126.6 66.5L129 64L130.8 62.9L132.1 63.1L134.4 64.6L137.7 67.6L140.7 69.3L143.3 69.8L144.6 70.9L144.5 72.6L145.1 73.6L146.3 74L146.8 73.9L146.7 73.1L147.9 71.9L150.3 70.4L152.9 69.5L155.4 69.2L157.1 68L158.2 64.9L159.8 62.6L161.2 61.5L163 60.9L163.4 60.2L162.6 59.2L162.6 58.3L163.7 57.3L165.8 56.8L169.2 57L173.1 58L177.6 59.9L180.5 60.5L182 59.8L184.7 62.7L188.8 69.2L192.3 74.1L195.2 77.4L198.3 80L201.5 81.7L203.8 84.1L205.9 88.7L204.3 95.1L203.9 100.5L204.1 107.3L206 112.4L209.6 116L211.7 118.9L212.3 121.1L215.1 123L220.2 124.6L222.3 126L221.4 127.3L221.3 128.8L222.1 130.5L223.8 131.9L226.6 133L228.2 134.2L228.8 135.4L228.1 140.2L226.9 142.3L225.2 143.8L224.6 146.8L224.6 150.4L225.8 152.9L226.1 156L225.5 158.5L224.8 165.7L224.2 167.4L222.7 169.1L220.5 170.6L215.7 172.9L213.1 176L212 176L211.1 175.2L210.5 174.2L210.2 172.1L204.9 170.3L194.7 172L189.6 171.2L182.8 172.3L178.3 172.2L172.3 170.5L161.2 173L156.5 175.3L153.2 178.6L152.2 180.9L148.2 187L145.2 190.5L143.1 192.1L143.7 193.1L143.1 194.2L137.3 195L136.9 195.5L137.2 202.7L138.1 205.4L140.8 210.4L141.6 215.7L141.8 220.2L145.4 223.1L148.9 227.2L147.5 232L148.4 236.7L153.8 247.6L153.3 247.7L152.5 245.7L149.9 242.4L149.1 238.9L146.1 235L144.4 233.5L143 236.2L137.5 232.1L135.2 228.1L134.4 229.9L129 224.2L124.9 222.4L123.5 221.1L120.4 219.7L112.6 221.7L102.8 220.1L99.1 221.6L97.5 220.7L96.6 219L97.5 216L97.7 209.9L98.8 205.6L98.3 202.3L99.3 198.6L97.8 197.7L90.8 196.1L89.3 194.7L87.5 196.3L79.2 197.1L76.1 198.4L73.1 200.8L72.4 204L74.1 206L75.2 209.6L72.2 217.4L71.7 219.7L72.8 229.2L72.4 234.4L70.7 237.9L68.2 241.1L67.1 246.4L65.1 248.9L62.4 254.5L60.5 261.6L59.2 264.8L58.5 270.8L52.9 279.9L51.6 285.1L49.6 287L50.3 288.5L50.4 291.1L49.4 303.6L50.3 306.7L53 312.7L52.3 314.5L52 316.9L54.3 318.1L55.9 318.4L65 315.6L68.1 316.3L70 321.3L71.6 333.8L72.4 336.1L76.2 340.7L76.9 340.3L77.2 338.4L79 340.8L80.4 345.3L85.2 368.7L87.8 374.8L84.8 373.3L84 368.1L83.2 365.9L80.5 365.6L80.4 364.7L81.6 363L81.4 360.9L79.8 359.3L77 360.6L77.1 364.3L78.3 367.1L84.4 375.9L86.2 376.7L88.9 376.3L94.6 381.4L100.8 385.2L108.7 383.9L111.4 384.1L114.1 385.1L117.3 388.3L122.5 396.2L130.8 402.8L129.9 404.4L129.5 406.9L126.2 410.3L124.5 414.6L122.2 416L119.1 416L118.3 415.5L117 413.2L115.7 412.3L107.4 415.7L105.6 419.1L103.5 420L99.8 416.2L100.1 414.1L102.4 410.9L102.7 408.7L102.4 405L101.8 402.8L100 402.4L96.8 402.7L95.3 400.3L94.6 397.6L93.5 396.6L92.5 396L90.1 397L82.2 394.1L79.9 390.3L78.7 390.2L77.6 390.6L77.1 391.5L76 397.1L69 388.4L64.3 384.8L64.9 378.3L63.5 377L61.7 376.9L60.3 375.1L61.5 371.2L59.6 371.9L57 371.8L54.9 370.7L53.3 365.3L52.3 363.7L50.1 360.9L47.1 360.9L46.2 359.5L46.4 356.1L44.3 353.9L39.1 351.2L36.8 345.6L33.4 343.1L31.2 343.9L30.4 345.9L29 347.8L27.3 347.6L25.8 346.5L23.9 340.9L23.6 337.4L24 331.1L26.3 325.4L27.6 316.2L29.6 310.5L31 308.5L32.9 300.7L36.8 290.7L38.6 283.8L38.8 280.3L38.3 277.3L39.1 276L45.7 269.9L50.3 264.7L57.2 251.9L58.2 250.3L59.3 249.8L60.8 248.2L61.9 246.4L62 245.5L59.5 236.7L57.8 233.9L55.9 225.8L56.2 223.7L51.1 218.3L49.8 214.2L49.8 212L48.4 210L48 207.9L49.9 204.2L49.7 196.8L48.8 190.5L45.4 184L43.2 181.1L33.1 172.2L24.1 159.3L22.9 154.7L22.2 149.9L22.6 148.3L23.7 147.2L26.4 146.2L29.8 143.9L32.2 144.1L32.7 143.6L33 142.6L32.8 132.2L33.7 124.2L40 120.5L41.3 118.9L41.9 117.2L41.9 115.7L41.4 114.5L40.4 113.8L36.4 117L35.6 116.3L33.8 111L30.6 104.9L30.4 100.2L29.5 98L24.4 93.1L9.2 74.6L9 73.6L10.1 70.7L9.6 67.8L6.9 61.5L7.1 60.6L6.2 60.3L4.1 60.5L2.1 58.6L0 54.1L3.9 54.7L10.3 52.2L10.5 51.2L9.2 42.4L9.4 40.6L11.9 36.8L11.6 32.9L12.3 27.4L15 23.6L17.1 21.9L17.7 19.2L18.7 18.6L20.4 18.8L23.9 20.8L27.6 20.9L31 20.5L40 18.3L42.7 18.5L43.8 17.6L44.6 16L45.6 10.9L47 9.2L48.6 8.7L50.4 8.8L52.8 9.8L54.3 9.8L57.5 8.7L58.4 7.8L58.9 6.7L57.4 2.1L57.7 1.7L62.7 3L64.9 2.8L66.4 2.4L69.6 0L71.4 0.3ZM74.7 304.7L74.4 305.2L73.4 304.3L72.2 301.9L73.9 302L74.7 303.2ZM74.6 307.8L74.7 309.4L74.2 311.4L71.6 312.5L70.8 311L71 308.6L71.4 308L73.9 308.1ZM63.3 394.9L62.8 395L61.8 392.7L63.1 389.4L64.4 393.5ZM33.7 354.8L33.4 355.2L32 349.8L34 351.3ZM25.8 323L24.3 323.3L24.9 320.8L25.7 320.5ZM47.2 364.5L47.9 367.9L46.9 367.2L46 365.7L46 363.5Z' };
+const RM_BKK = ['กรุงเทพมหานคร', 'Bangkok', 13.7563, 100.5018];
+const RM_BORDER = {
+  ne:    { label:'Border ภาคอีสาน', pts:[ ['หนองคาย','Nong Khai',17.8783,102.7413], ['มุกดาหาร','Mukdahan',16.5436,104.7235] ] },
+  south: { label:'Border ภาคใต้',   pts:[ ['ปาดังเบซาร์','Padang Besar',6.6640,100.3240], ['จังโหลน','Changlun',6.4331,100.4297], ['หาดใหญ่','Hat Yai',7.0086,100.4747] ] },
+  north: { label:'Border ภาคเหนือ', pts:[ ['เชียงของ','Chiang Khong',20.2650,100.4070], ['แม่สาย','Mae Sai',20.4330,99.8820] ] },
+};
+/* src / snk: 'bkk' = กรุงเทพฯ (ไม่มี dropdown) หรือคีย์ของ RM_BORDER = เลือกจุด Border */
+const RM_OPTS = {
+  1:{ pfx:'a1', name:'BKK-NorthEast(Border)',           src:'bkk',   snk:'ne' },
+  2:{ pfx:'b1', name:'BKK-South(Border)',               src:'bkk',   snk:'south' },
+  3:{ pfx:'c1', name:'BKK-BKK',                         src:'bkk',   snk:'bkk' },
+  5:{ pfx:'e1', name:'North(Border)-NorthEast(Border)', src:'north', snk:'ne' },
+};
+function rmInit(n){
+  const el = g('routemap-' + n); if(!el || el.dataset.ready) return;
+  const c = RM_OPTS[n];
+  const sel = (side, spec, role) => spec === 'bkk' ? '' :
+    `<label for="rm${n}-${side}sel">จุด ${role} — ${RM_BORDER[spec].label}</label>` +
+    `<select id="rm${n}-${side}sel" onchange="updRouteMaps()"><option value="">— เลือกจุด —</option>` +
+    RM_BORDER[spec].pts.map((p, i) => `<option value="${i}">${escHtml(p[0])} (${escHtml(p[1])})</option>`).join('') + '</select>';
+  const selects = sel('s', c.src, 'SOURCE') + sel('k', c.snk, 'SINK');
+  el.innerHTML = `<div class="rm-wrap"><div class="rm-map" id="rm${n}-svg"></div><div class="rm-side"><div id="rm${n}-leg"></div>` +
+    `<button type="button" class="rm-zoom" id="rm${n}-zoom" onclick="rmToggle(${n})" hidden></button>` +
+    (selects ? `<div class="rm-sel">${selects}</div>` : '') + `</div></div>`;
+  el.dataset.ready = '1';
+}
+/* ปลายทางหนึ่งฝั่ง: ชื่อไซต์ที่กรอก + จุดบนแผนที่ (BKK คงที่ / Border จาก dropdown) */
+function rmEnd(n, side){
+  const c = RM_OPTS[n], spec = side === 's' ? c.src : c.snk;
+  const name = (gv(c.pfx + (side === 's' ? '-sname' : '-kname')) || '').trim();
+  let pt = null;
+  if(spec === 'bkk') pt = RM_BKK;
+  else { const v = gv('rm' + n + '-' + side + 'sel'); pt = (v !== '' && RM_BORDER[spec].pts[+v]) || null; }
+  return { name, role: side === 's' ? 'SOURCE' : 'SINK', pt, empty: !name, border: spec !== 'bkk' };
+}
+/* กรอบมุมมอง {box:[x,y,w,h], whole} (หน่วยเดียวกับ TH_MAP.W × H + ขอบ RM_PAD กันจุดริมประเทศ เช่น แม่สาย ถูกตัด)
+   ซูมให้พอดีกับจุดที่ปัก + ขอบ · ถ้าเส้นทางยาวเกิน ~75% ของความสูงประเทศ (เช่น เหนือ–ใต้) → แสดงทั้งประเทศ */
+const RM_PAD = 24;
+function rmView(pts){
+  const X0 = -RM_PAD, Y0 = -RM_PAD, FW = TH_MAP.W + 2*RM_PAD, FH = TH_MAP.H + 2*RM_PAD;
+  const whole = { box:[X0, Y0, FW, FH], whole:true };
+  if(!pts.length) return whole;
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const pad = Math.max(30, 0.3 * Math.max(x1 - x0, y1 - y0));
+  let w = Math.max(x1 - x0 + 2*pad, 150), h = Math.max(y1 - y0 + 2*pad, 150);
+  if(w / h < 0.55) w = h * 0.55; else if(w / h > 1.7) h = w / 1.7;   // คุมสัดส่วนกรอบ
+  if(h > 0.75 * FH) return whole;
+  w = Math.min(w, FW); h = Math.min(h, FH);
+  const vx = Math.max(X0, Math.min(X0 + FW - w, (x0 + x1) / 2 - w / 2));
+  const vy = Math.max(Y0, Math.min(Y0 + FH - h, (y0 + y1) / 2 - h / 2));
+  return { box:[vx, vy, w, h], whole:false };
+}
+function rmToggle(n){ const el = g('routemap-' + n); if(!el) return; el.dataset.full = el.dataset.full === '1' ? '' : '1'; rmRender(n); }
+function rmRender(n){
+  rmInit(n);
+  const c = RM_OPTS[n], T = TH_MAP, f = x => x.toFixed(1);
+  const S = rmEnd(n, 's'), K = rmEnd(n, 'k');
+  const proj = pt => pt ? [ (pt[3] - T.minLon) * T.k * T.s, (T.maxLat - pt[2]) * T.s ] : null;
+  let pS = proj(S.pt), pK = proj(K.pt);
+  const auto = rmView([pS, pK].filter(Boolean));
+  const full = (g('routemap-' + n).dataset.full === '1');
+  const [vx, vy, vw, vh] = (full || auto.whole) ? rmView([]).box : auto.box;
+  const sc = Math.min(440 / vw, 380 / vh), u = 1 / sc;     // u = 1 px ในหน่วยของแผนที่ (ให้ขนาดจุด/เส้นคงที่ไม่ว่าซูมแค่ไหน)
+  let near = false;
+  if(pS && pK && Math.hypot(pS[0]-pK[0], pS[1]-pK[1]) * sc < 26){ pS = [pS[0] - 18*u, pS[1]]; pK = [pK[0] + 18*u, pK[1]]; near = true; }
+  const routes = [{ name:'Working (Main)', bend:-0.3, w:3 }];
+  if(gv(c.pfx + '-slbp') || gv(c.pfx + '-klbp')) routes.push({ name:'Protection', bend:0.3, w:2.4, dash:[8, 6] });
+  const dash = (r, k) => r.dash ? ` stroke-dasharray="${r.dash.map(v => f(v * k)).join(' ')}"` : '';
+  const lines = (pS && pK) ? routes.map(r => {
+    const bd = r.bend * (near ? 3 : 1);
+    const d = 'M' + f(pS[0]) + ' ' + f(pS[1]) + ' Q' + f((pS[0]+pK[0])/2 - (pK[1]-pS[1])*bd) + ' ' + f((pS[1]+pK[1])/2 + (pK[0]-pS[0])*bd) + ' ' + f(pK[0]) + ' ' + f(pK[1]);
+    return `<path d="${d}" fill="none" stroke="var(--txt)" stroke-width="${f(r.w*u)}" stroke-linecap="round"${dash(r, u)}/>`;
+  }).join('') : '';
+  const dots = [pS, pK].map((p, i) => p ? `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(13*u)}" fill="var(--txt)"/><text x="${f(p[0])}" y="${f(p[1] + 5*u)}" text-anchor="middle" font-size="${f(14*u)}" font-weight="700" fill="var(--surface)">${i+1}</text>` : '').join('');
+  const badge = i => `<span style="flex:none;width:26px;height:26px;border-radius:50%;background:var(--txt);color:var(--surface);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">${i}</span>`;
+  const row = (x, i) => {
+    const where = x.pt ? escHtml(x.pt[0]) : (x.border ? 'ยังไม่ได้เลือกจุด Border' : '');
+    return `<div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:14px">${badge(i)}<div>` +
+      `<div style="font-size:var(--fs-2xs);font-weight:700;letter-spacing:1px;color:var(--txt3)">${x.role}</div>` +
+      `<div style="font-size:15px;font-weight:700;color:${x.empty ? 'var(--txt3)' : 'var(--txt)'}">${x.empty ? 'ยังไม่ได้กรอก Site Name' : escHtml(x.name)}</div>` +
+      (where ? `<div style="font-size:13px;color:${x.pt ? 'var(--txt2)' : 'var(--amber2)'}">${where}</div>` : '') + `</div></div>`;
+  };
+  const routeRows = (pS && pK) ? '<div style="border-top:1px solid var(--bd);margin:14px 0 12px"></div>' + routes.map(r =>
+    `<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><svg width="44" height="10" style="flex:none" aria-hidden="true"><line x1="2" y1="5" x2="42" y2="5" stroke="var(--txt)" stroke-width="${r.w}" stroke-linecap="round"${dash(r, 1)}/></svg><span style="font-size:14px;color:var(--txt)">${r.name}</span></div>`).join('') : '';
+  const sv = g('rm' + n + '-svg'), lg = g('rm' + n + '-leg'), zb = g('rm' + n + '-zoom');
+  if(sv) sv.innerHTML = `<svg viewBox="${f(vx)} ${f(vy)} ${f(vw)} ${f(vh)}" width="${Math.round(vw*sc)}" height="${Math.round(vh*sc)}" role="img" aria-label="แผนที่ประเทศไทยแสดงเส้นทาง ${escHtml(c.name)}"><path d="${T.d}" fill="var(--surface2)" stroke="var(--txt3)" stroke-width="${f(1.4*u)}" stroke-linejoin="round"/>${lines}${dots}</svg>`;
+  if(lg) lg.innerHTML = row(S, 1) + row(K, 2) + routeRows;
+  if(zb){ zb.hidden = auto.whole; zb.textContent = full ? '🔍 ซูมตามเส้นทาง' : '🗺 ดูทั้งประเทศ'; }
+}
+function updRouteMaps(){ [1, 2, 3, 5].forEach(n => { try{ rmRender(n); }catch(_){ /* isolated */ } }); }
+
 /* ── AUTHENTICATION ──────────────────────────── */
 (function(){
   const CREDS = { username: 'nds_sf', password: 'nds1234' };
@@ -5188,7 +5305,7 @@ function updateWdmSummary(){
           </div>
           <div class="guide-card">
             <div class="guide-card-top">
-              <span class="guide-card-badge" style="background:var(--teal-bg);color:var(--teal);border:1px solid var(--teal-bd)">North(Border)-South(Border)</span>
+              <span class="guide-card-badge" style="background:var(--teal-bg);color:var(--teal);border:1px solid var(--teal-bd)">North(Border)-NorthEast(Border)</span>
             </div>
             <div class="guide-card-name">Source › 8 Regen › Sink</div>
             <div class="guide-card-desc">Working + Protection แบบ 4+4 Regen · สำหรับโครงข่ายระดับ Backbone ระยะไกลมาก</div>
