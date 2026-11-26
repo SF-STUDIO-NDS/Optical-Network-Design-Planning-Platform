@@ -1266,9 +1266,9 @@ footer {
     <span class="tab-icon">◈</span>
     BKK-BKK
   </button>
-  <button type="button" class="tab" role="tab" id="tab-p4" aria-controls="p4" tabindex="-1" aria-selected="false" onclick="sw(4)" aria-label="North(Border)-NorthEast(Border)">
+  <button type="button" class="tab" role="tab" id="tab-p4" aria-controls="p4" tabindex="-1" aria-selected="false" onclick="sw(4)" aria-label="North(Border)-South(Border)">
     <span class="tab-icon">◈</span>
-    North(Border)-NorthEast(Border)
+    North(Border)-South(Border)
   </button>
   <div class="tabbar-divider" role="separator"></div>
   <button type="button" class="tab" role="tab" id="tab-p5" aria-controls="p5" tabindex="-1" aria-selected="false" onclick="sw(5)" aria-label="Card Specifications">
@@ -1992,7 +1992,7 @@ footer {
      OPTION 5 — 8 Regen
 ════════════════════════════════════════════════════ -->
 <div class="pane" id="p4" role="tabpanel" aria-labelledby="tab-p4" tabindex="0" hidden>
-  <div class="sec mb"><div class="sec-dot"></div>Configuration — North(Border)-NorthEast(Border) &nbsp;·&nbsp; Source › Regen A/B/C/D (Working) / Regen E/F/G/H (Protection) › Sink</div>
+  <div class="sec mb"><div class="sec-dot"></div>Configuration — North(Border)-South(Border) &nbsp;·&nbsp; Source › Regen A/B/C/D (Working) / Regen E/F/G/H (Protection) › Sink</div>
   <div class="cfg-card">
     <div class="cfg-row" style="grid-template-columns:repeat(10,1fr);gap:10px">
 
@@ -2170,14 +2170,14 @@ footer {
   </div>
 
   <div id="val5" class="val-panel"></div>
-  <div class="sec mb"><div class="sec-dot"></div>Route Map — North(Border)-NorthEast(Border)</div>
+  <div class="sec mb"><div class="sec-dot"></div>Route Map — North(Border)-South(Border)</div>
   <div id="routemap-5" class="route-map"></div>
-  <div class="sec mb"><div class="sec-dot"></div>Topology Diagram — North(Border)-NorthEast(Border)</div>
+  <div class="sec mb"><div class="sec-dot"></div>Topology Diagram — North(Border)-South(Border)</div>
   <div id="svc5"></div>
-  <div class="diag-box"><button class="export-btn" onclick="exportPNG('c5','North(Border)-NorthEast(Border)-Topology')">⬇ Export PNG</button><canvas id="c5"></canvas></div>
+  <div class="diag-box"><button class="export-btn" onclick="exportPNG('c5','North(Border)-South(Border)-Topology')">⬇ Export PNG</button><canvas id="c5"></canvas></div>
   <div class="canvas-scroll-hint">← หมุนอุปกรณ์หรือขยายหน้าจอเพื่อดู Topology แบบเต็ม →</div>
 
-  <div class="sec mb"><div class="sec-dot"></div>Bill of Materials — North(Border)-NorthEast(Border)</div>
+  <div class="sec mb"><div class="sec-dot"></div>Bill of Materials — North(Border)-South(Border)</div>
   <div class="bom-wrap"><table><thead><tr>
     <th>#</th><th>Part Number</th><th>Description</th><th>Type</th>
     <th>Site</th><th style="text-align:center">Qty</th><th style="text-align:right">Unit Price (USD)</th><th style="text-align:right">Total (USD)</th><th>Notes</th><th style="text-align:center">Spare (QTY)</th><th style="text-align:right">Spare (USD)</th>
@@ -2186,7 +2186,7 @@ footer {
   <div class="sec mb"><div class="sec-dot"></div>Cost Summary — Cards Only</div>
   <div class="cost-grid" id="cg5"></div>
 
-  <div class="sec mb"><div class="sec-dot"></div>Fiber Span &amp; Link Budget — North(Border)-NorthEast(Border)</div>
+  <div class="sec mb"><div class="sec-dot"></div>Fiber Span &amp; Link Budget — North(Border)-South(Border)</div>
   <div class="span-panel">
     <div class="span-panel-title">📐 Span Distance Input</div>
 
@@ -5144,7 +5144,7 @@ const RM_OPTS = {
       w:{ ids:['b1-raname', 'b1-rbname'], list:['PKN_2'] },
       p:{ ids:['b1-rcname', 'b1-rdname'], list:['PKN_1', 'Aouluk'] } },
   3:{ pfx:'c1', name:'BKK-BKK', src:'bkk', snk:'bkk' },
-  5:{ pfx:'e1', name:'North(Border)-NorthEast(Border)', src:'north', snk:['ne', 'south'],
+  5:{ pfx:'e1', name:'North(Border)-South(Border)', src:'north', snk:['ne', 'south'],
       w:{ ids:['e1-raname', 'e1-rbname', 'e1-rcname', 'e1-rdname'], list:['Sawankalok', 'BCH', 'PKN_2'] },
       p:{ ids:['e1-rename', 'e1-rfname', 'e1-rgname', 'e1-rhname'], list:['NSN', 'BCH', 'PKN_1', 'Aouluk'] } },
 };
@@ -5382,7 +5382,7 @@ function updRouteMaps(){ [1, 2, 3, 5].forEach(n => { try{ rmRender(n); }catch(_)
           </div>
           <div class="guide-card">
             <div class="guide-card-top">
-              <span class="guide-card-badge" style="background:var(--teal-bg);color:var(--teal);border:1px solid var(--teal-bd)">North(Border)-NorthEast(Border)</span>
+              <span class="guide-card-badge" style="background:var(--teal-bg);color:var(--teal);border:1px solid var(--teal-bd)">North(Border)-South(Border)</span>
             </div>
             <div class="guide-card-name">Source › 8 Regen › Sink</div>
             <div class="guide-card-desc">Working + Protection แบบ 4+4 Regen · สำหรับโครงข่ายระดับ Backbone ระยะไกลมาก</div>
