@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self';">
 <title>Optical Network Design & Planning Platform</title>
 <!-- Segoe UI is a system font, no import needed -->
 <style>
@@ -1265,7 +1265,7 @@ header::after{
 @media (prefers-reduced-motion:reduce){ .h-dot{ animation:none; } }
 </style>
 </head>
-<body class="light">
+<body>
 
 <!-- ══ LOGIN OVERLAY ══ -->
 <div id="login-overlay">
@@ -4840,11 +4840,11 @@ const RM_REGEN = {
   'Sikui':      [14.8950, 101.7200],
   'NMA':        [14.9799, 102.0978],
   'KKN':        [16.4322, 102.8236],
-  'PKN_1':      null,
-  'PKN_2':      null,
+  'PKN_1':      [11.796, 99.786],
+  'PKN_2':      [11.81765, 99.7831],
   'Aouluk':     [8.3830, 98.7550],
   'Sawankalok': [17.3150, 99.8300],
-  'BCH':        null,
+  'BCH':        [13.85120611, 100.56196],
   'NSN':        [15.7047, 100.1372],
 };
 /* src / snk: 'bkk' = กรุงเทพฯ (ไม่มี dropdown) · คีย์ของ RM_BORDER = เลือกจุด Border · array = เลือกได้หลายกลุ่ม
@@ -5203,5 +5203,23 @@ function updRouteMaps(){ [1, 2, 3, 4, 5].forEach(n => { try{ rmRender(n); }catch
 </div>
 
 <div id="toast" role="status" aria-live="polite" style="position:fixed;bottom:24px;right:24px;z-index:9999;background:var(--surface);border:1px solid var(--green-bd);color:var(--green);border-radius:8px;padding:10px 18px;font-size:13px;font-weight:600;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;pointer-events:none;min-width:180px;text-align:center;"></div>
+<script>
+(function(){
+  window.toggleTheme = function() {
+    var html = document.documentElement;
+    var isLight = html.classList.toggle('light');
+    var icon  = document.getElementById('themeIcon');
+    var label = document.getElementById('themeLabel');
+    if (icon)  icon.textContent  = isLight ? '☀️' : '🌙';
+    if (label) label.textContent = isLight ? 'Light' : 'Dark';
+    try { localStorage.setItem('theme', isLight ? 'light' : 'dark'); } catch(_) {}
+  };
+  try {
+    var saved = localStorage.getItem('theme');
+    if (saved === 'dark')  document.documentElement.classList.remove('light');
+    if (saved === 'light') document.documentElement.classList.add('light');
+  } catch(_) {}
+})();
+</script>
 </body>
 </html>
