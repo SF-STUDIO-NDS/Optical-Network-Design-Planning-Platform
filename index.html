@@ -1739,7 +1739,7 @@ footer {
      OPTION 5 — 8 Regen
 ════════════════════════════════════════════════════ -->
 <div class="pane" id="p4" role="tabpanel" aria-labelledby="tab-p4" tabindex="0" hidden>
-  <div class="sec mb"><div class="sec-dot"></div>Configuration — North(Border)-South(Border) &nbsp;·&nbsp; Source › Regen A/B/C/D (Working) / Regen E/F/G/H (Protection) › Sink</div>
+  <div class="sec mb"><div class="sec-dot"></div>Configuration — North(Border)-South(Border) &nbsp;·&nbsp; Source › Regen A/B/C (Working) + Regen D (optional) / Regen E/F/G/H (Protection) › Sink</div>
   <div class="cfg-card">
     <div class="cfg-row" style="grid-template-columns:repeat(10,1fr);gap:10px">
 
@@ -1813,13 +1813,13 @@ footer {
       </div>
 
       <div class="site-box" style="border-top:3px solid var(--amber2)">
-        <div class="site-label"><div class="site-icon" style="background:var(--amber-bg);color:var(--amber2)">▲</div><span style="color:var(--amber)">REGEN D — Wk</span></div>
+        <div class="site-label"><div class="site-icon" style="background:var(--amber-bg);color:var(--amber2)">▲</div><span style="color:var(--amber)">REGEN D — Wk (optional)</span></div>
         <div class="ff"><div class="fl">Site Name</div><input type="text" id="e1-rdname" class="site-name-input" placeholder="Site D" oninput="upd()"></div>
         <div class="ff"><div class="fl">Chassis</div><select id="e1-rdch" onchange="upd()"><option value="M24" selected>OSN9800 M24 (24-slot)</option><option value="U16">OSN9800 U16 (16-slot)</option></select></div>
         <div class="ff"><div class="fl">Slot 1</div>
           <select id="e1-rdlb" onchange="upd()">
-            <option value="">— None —</option><option value="N1">N402 · 1×100G</option>
-            <option value="N2" selected>N402 · 2×100G</option><option value="N3">N801 · 1×400G/800G</option><option value="N4">N602 · 2×400G</option>
+            <option value="" selected>— None —</option><option value="N1">N402 · 1×100G</option>
+            <option value="N2">N402 · 2×100G</option><option value="N3">N801 · 1×400G/800G</option><option value="N4">N602 · 2×400G</option>
           </select></div>
         <div class="ff"><div class="fl">Slot 2</div>
           <select id="e1-rdlb2" onchange="upd()">
@@ -3719,7 +3719,7 @@ function buildBom2(){
    R09  N801/N602 (400G/800G) cannot pair with T402 tributaries (speed mismatch)
    R10  Working path cards must be consistent end-to-end (Source→Regen→Sink)
    R11  Regen ต้องมี port In + Out ครบ: ≥ 2 × line port ของ Source (นับ Slot 1 + Slot 2)
-        Regen ที่ optional (BKK-South Regen B Working) ไม่เลือกบอร์ด = ไม่มี site นี้ ไม่ถูกตรวจ
+        Regen ที่ optional (BKK-South Regen B Working, North-South Regen D Working) ไม่เลือกบอร์ด = ไม่มี site นี้ ไม่ถูกตรวจ
 
    cfg shape:
    { stb, slbW, slbP, ktb, klbW, klbP,
@@ -4047,7 +4047,7 @@ function validate5() {
       regenEntry('e1-ralb','Regen A (Working)'),
       regenEntry('e1-rblb','Regen B (Working)'),
       regenEntry('e1-rclb','Regen C (Working)'),
-      regenEntry('e1-rdlb','Regen D (Working)'),
+      regenEntry('e1-rdlb','Regen D (Working)',true),
     ],
     regenProtection: [
       regenEntry('e1-relb','Regen E (Protection)'),
@@ -4142,6 +4142,7 @@ function draw5(){
   const RdX=Math.round(innerL+3*colW+gapX);
   const ReX=RaX, RfX=RbX, RgX=RcX, RhX=RdX;
   const RtY=28, RbotY=H-28-RH;
+  const hasRegenD = !!(rdlb || rdlb2);   // Regen D (Working) เป็น optional
 
   const sWy=SY+SH*.27, sPy=SY+SH*.73;
   const kWy=KY+KH*.27, kPy=KY+KH*.73;
@@ -4150,8 +4151,12 @@ function draw5(){
   drawFiber(ctx,SX+SW,sWy,RaX,rmidT,K.teal2,false,'λ Working');
   drawFiber(ctx,RaX+RW,rmidT,RbX,rmidT,K.teal2,false,null);
   drawFiber(ctx,RbX+RW,rmidT,RcX,rmidT,K.teal2,false,null);
-  drawFiber(ctx,RcX+RW,rmidT,RdX,rmidT,K.teal2,false,null);
-  drawFiber(ctx,RdX+RW,rmidT,KX,kWy,K.teal2,false,null);
+  if(hasRegenD){
+    drawFiber(ctx,RcX+RW,rmidT,RdX,rmidT,K.teal2,false,null);
+    drawFiber(ctx,RdX+RW,rmidT,KX,kWy,K.teal2,false,null);
+  } else {
+    drawFiber(ctx,RcX+RW,rmidT,KX,kWy,K.teal2,false,null);   // Regen C → Sink โดยตรง
+  }
   drawFiber(ctx,SX+SW,sPy,ReX,rmidB,K.teal2,true,'λ Protection');
   drawFiber(ctx,ReX+RW,rmidB,RfX,rmidB,K.teal2,true,null);
   drawFiber(ctx,RfX+RW,rmidB,RgX,rmidB,K.teal2,true,null);
@@ -4188,8 +4193,10 @@ function draw5(){
   T(ctx,'Working',RbX+RW/2,RtY-15,K.green2,15,'center',true); drawRC5(RbX,RtY,rblb,rblb2,K.green2);
   drawSite(ctx,RcX,RtY,RW,RH,'REGEN C',CH[gv('e1-rcch')]||'U16',K.green2,gv('e1-rcname'));
   T(ctx,'Working',RcX+RW/2,RtY-15,K.green2,15,'center',true); drawRC5(RcX,RtY,rclb,rclb2,K.green2);
-  drawSite(ctx,RdX,RtY,RW,RH,'REGEN D',CH[gv('e1-rdch')]||'U16',K.green2,gv('e1-rdname'));
-  T(ctx,'Working',RdX+RW/2,RtY-15,K.green2,15,'center',true); drawRC5(RdX,RtY,rdlb,rdlb2,K.green2);
+  if(hasRegenD){
+    drawSite(ctx,RdX,RtY,RW,RH,'REGEN D',CH[gv('e1-rdch')]||'U16',K.green2,gv('e1-rdname'));
+    T(ctx,'Working',RdX+RW/2,RtY-15,K.green2,15,'center',true); drawRC5(RdX,RtY,rdlb,rdlb2,K.green2);
+  }
 
   drawSite(ctx,ReX,RbotY,RW,RH,'REGEN E',CH[gv('e1-rech')]||'U16',K.purple2,gv('e1-rename'));
   T(ctx,'Protection',ReX+RW/2,RbotY+RH+15,K.purple2,15,'center',true); drawRC5(ReX,RbotY,relb,relb2,K.purple2);
