@@ -1187,6 +1187,82 @@ footer {
 .rm-sel-title{margin-top:8px;font-size:var(--fs-xs);font-weight:700;letter-spacing:.5px;color:var(--txt2)}
 .rm-sel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 10px}
 .rm-sel-grid label{display:block;margin-bottom:2px}
+
+/* ══ HEADER & TAB POLISH (v10) ═══════════════════════════ */
+header{ gap:24px; }
+header::after{
+  content:''; position:absolute; left:0; right:0; bottom:-1px; height:2px; pointer-events:none;
+  background:linear-gradient(90deg, transparent 0%, #38bdf8 18%, #818cf8 55%, #a78bfa 82%, transparent 100%);
+  opacity:.75;
+}
+.h-left{ gap:18px; min-width:0; }
+.h-icon{
+  width:76px; height:44px; border-radius:11px;
+  background:linear-gradient(145deg,#ffffff 0%,#e6eefc 100%);
+  box-shadow:0 0 0 1px rgba(255,255,255,.35), 0 6px 18px rgba(18,55,188,.35), 0 0 22px rgba(56,189,248,.18);
+}
+.h-icon + div{
+  position:relative; padding-left:18px; min-width:0;
+}
+.h-icon + div::before{
+  content:''; position:absolute; left:0; top:4px; bottom:4px; width:1px;
+  background:linear-gradient(to bottom, transparent, rgba(255,255,255,.28), transparent);
+}
+.h-title{
+  font-size:17px; font-weight:800; letter-spacing:.4px; line-height:1.2; color:#e8f1ff; white-space:nowrap;
+}
+.h-title .h-title-a{
+  background:linear-gradient(90deg,#7dd3fc 0%,#a5b4fc 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent;
+}
+.h-sub{
+  display:flex; flex-wrap:nowrap; align-items:center; gap:6px; margin-top:6px; overflow:hidden;
+  font-family:inherit; font-size:11px; color:inherit;
+}
+.h-chip{
+  display:inline-block; white-space:nowrap; padding:2px 9px; border-radius:999px;
+  font-size:11px; font-weight:600; letter-spacing:.3px; line-height:1.5;
+  color:rgba(226,238,255,.78); background:rgba(148,197,255,.08); border:1px solid rgba(148,197,255,.18);
+  font-family:'Segoe UI Semibold','Segoe UI',Consolas,monospace;
+}
+.h-chip-main{
+  color:#bae6fd; background:rgba(56,189,248,.14); border-color:rgba(56,189,248,.38);
+}
+.h-right{ gap:12px; flex-shrink:0; }
+.h-badge{ font-size:13px; letter-spacing:1.5px; padding:5px 13px; }
+.h-pill{ font-size:12.5px; font-weight:700; letter-spacing:.8px; box-shadow:0 0 14px color-mix(in oklab, var(--green3) 22%, transparent); }
+#clk{ font-variant-numeric:tabular-nums; font-size:13px; color:rgba(226,238,255,.62); min-width:84px; text-align:right; }
+
+/* tabs */
+.tabbar{
+  padding:0 14px; gap:2px;
+  background:linear-gradient(to bottom, color-mix(in oklab, var(--surface) 92%, #fff 8%), var(--surface));
+}
+.tab{
+  height:56px; padding:0 12px; font-size:14px; font-weight:500; gap:7px;
+  border-radius:10px 10px 0 0; border-bottom:3px solid transparent; margin-bottom:-1px;
+}
+.tab .tab-icon{ font-size:14px; opacity:.55; }
+.tab .tab-label{ display:inline-block; }
+.tab .tab-sub{ font-weight:400; opacity:.55; font-size:.88em; margin-left:1px; }
+.tab:hover{ background:color-mix(in oklab, var(--blue2) 11%, transparent); }
+.tab.on{
+  color:var(--blue2); font-weight:700;
+  background:linear-gradient(to bottom, transparent 20%, color-mix(in oklab, var(--blue2) 13%, transparent));
+  border-bottom-color:var(--blue2);
+  box-shadow:0 6px 14px -8px color-mix(in oklab, var(--blue2) 80%, transparent);
+}
+.tab.on::before{ display:none; }
+.tab.on .tab-icon{ opacity:1; text-shadow:0 0 10px color-mix(in oklab, var(--blue2) 70%, transparent); }
+.tab.on .tab-sub{ opacity:.75; }
+.tabbar-divider{ height:26px; margin:0 5px; background:linear-gradient(to bottom, transparent, var(--bd), transparent); width:1px; }
+
+@media (max-width:1250px){ .h-left{ flex:1 1 auto; min-width:0; } .h-title{ white-space:normal; font-size:15px; } .h-sub .h-chip:nth-child(n+4){ display:none; } }
+@media (max-width:1000px){ .h-badge, #clk{ display:none; } }
+@media (max-width:900px){ .h-sub{ display:none; } .h-icon + div{ padding-left:0; } .h-icon + div::before{ display:none; } }
+@media (max-width:768px){ .h-icon{ width:60px; height:38px; } .h-title{ font-size:14px; white-space:normal; } .tab{ height:46px; padding:0 12px; font-size:13px; } }
+@media (max-width:480px){ .h-title{ font-size:12.5px; } .tab{ height:42px; padding:0 9px; font-size:12px; } }
+@media (prefers-reduced-motion:reduce){ .h-dot{ animation:none; } }
 </style>
 </head>
 <body class="light">
@@ -1233,8 +1309,8 @@ footer {
       </svg>
     </div>
     <div>
-      <div class="h-title">Optical Network Design & Planning Platform</div>
-      <div class="h-sub">100G/400G/800G Coherent · OTU4/OTU4C · DP-QPSK · C-Band · ITU-T G.694.1 · G.709</div>
+      <div class="h-title"><span class="h-title-a">Optical Network</span> Design &amp; Planning Platform</div>
+      <div class="h-sub" aria-label="100G/400G/800G Coherent, OTU4/OTU4C, DP-QPSK, C-Band, ITU-T G.694.1, G.709"><span class="h-chip h-chip-main">100G/400G/800G Coherent</span><span class="h-chip">OTU4/OTU4C</span><span class="h-chip">DP-QPSK</span><span class="h-chip">C-Band</span><span class="h-chip">ITU-T G.694.1</span><span class="h-chip">G.709</span></div>
     </div>
   </div>
   <div class="h-right">
@@ -1254,36 +1330,37 @@ footer {
 <div class="tabbar" role="tablist" aria-label="Network design options">
   <button type="button" class="tab on" role="tab" id="tab-p7" aria-controls="p7" tabindex="0" aria-selected="true" onclick="sw(7)" aria-label="Architecture">
     <span class="tab-icon">▦</span>
-    Architecture
+    <span class="tab-label">Architecture</span>
   </button>
+  <div class="tabbar-divider" role="separator"></div>
   <button type="button" class="tab" role="tab" id="tab-p0" aria-controls="p0" tabindex="-1" aria-selected="false" onclick="sw(0)" aria-label="BKK-NorthEast(Border)">
     <span class="tab-icon">◈</span>
-    BKK-NorthEast(Border)
+    <span class="tab-label">BKK-NorthEast<span class="tab-sub">(Border)</span></span>
   </button>
   <button type="button" class="tab" role="tab" id="tab-p3" aria-controls="p3" tabindex="-1" aria-selected="false" onclick="sw(3)" aria-label="BKK-North(Border)">
     <span class="tab-icon">◈</span>
-    BKK-North(Border)
+    <span class="tab-label">BKK-North<span class="tab-sub">(Border)</span></span>
   </button>
   <button type="button" class="tab" role="tab" id="tab-p1" aria-controls="p1" tabindex="-1" aria-selected="false" onclick="sw(1)" aria-label="BKK-South(Border)">
     <span class="tab-icon">◈</span>
-    BKK-South(Border)
+    <span class="tab-label">BKK-South<span class="tab-sub">(Border)</span></span>
   </button>
   <button type="button" class="tab regen-none" role="tab" id="tab-p2" aria-controls="p2" tabindex="-1" aria-selected="false" onclick="sw(2)" aria-label="BKK-BKK">
     <span class="tab-icon">◈</span>
-    BKK-BKK
+    <span class="tab-label">BKK-BKK</span>
   </button>
   <button type="button" class="tab" role="tab" id="tab-p4" aria-controls="p4" tabindex="-1" aria-selected="false" onclick="sw(4)" aria-label="North(Border)-South(Border)">
     <span class="tab-icon">◈</span>
-    North(Border)-South(Border)
+    <span class="tab-label">North<span class="tab-sub">(Border)</span>-South<span class="tab-sub">(Border)</span></span>
   </button>
   <div class="tabbar-divider" role="separator"></div>
   <button type="button" class="tab" role="tab" id="tab-p5" aria-controls="p5" tabindex="-1" aria-selected="false" onclick="sw(5)" aria-label="Card Specifications">
     <span class="tab-icon">⊞</span>
-    Card Specifications
+    <span class="tab-label">Card Specifications</span>
   </button>
   <button type="button" class="tab" role="tab" id="tab-p6" aria-controls="p6" tabindex="-1" aria-selected="false" onclick="sw(6)" aria-label="Wavelength Plan">
     <span class="tab-icon">📡</span>
-    Wavelength Plan
+    <span class="tab-label">Wavelength Plan</span>
   </button>
 </div>
 
