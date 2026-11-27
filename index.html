@@ -1093,6 +1093,7 @@ footer {
   <div class="h-right">
     <button type="button" class="guide-btn" onclick="openGuide()" aria-label="เปิดคู่มือการใช้งาน"><span class="guide-btn-icon">📖</span><span>คู่มือ</span></button>
     <button type="button" class="theme-toggle" onclick="toggleTheme()" id="themeBtn" aria-label="สลับธีม สว่าง/มืด"><span class="theme-toggle-icon" id="themeIcon">🌙</span><span id="themeLabel">Dark</span></button>
+    <span class="h-badge">v4.0</span>
     <div class="h-pill"><div class="h-dot"></div>LIVE CONFIG</div>
     <div id="clk"></div>
     <button type="button" class="logout-btn" onclick="handleLogout()" aria-label="ออกจากระบบ">
@@ -1465,7 +1466,7 @@ footer {
      OPTION 2
 ════════════════════════════════════════════════════ -->
 <div class="pane" id="p1" role="tabpanel" aria-labelledby="tab-p1" tabindex="0" hidden>
-  <div class="sec mb"><div class="sec-dot"></div>Configuration — BKK-South(Border) &nbsp;·&nbsp; Source › Regen A/B (Working) / Regen C/D (Protection) › Sink</div>
+  <div class="sec mb"><div class="sec-dot"></div>Configuration — BKK-South(Border) &nbsp;·&nbsp; Source › Regen A / Regen B (optional) (Working) / Regen C/D (Protection) › Sink</div>
   <div class="cfg-card">
     <div class="cfg-row cfg-opt2">
 
@@ -1530,9 +1531,9 @@ footer {
         <div class="ff"><div class="fl">Chassis</div><select id="b1-rbch" onchange="upd()"><option value="M24" selected>OSN9800 M24 (24-slot)</option><option value="U16">OSN9800 U16 (16-slot)</option></select></div>
         <div class="ff"><div class="fl">Line Board — Slot 1</div>
           <select id="b1-rblb" onchange="upd()">
-            <option value="">— None —</option>
+            <option value="" selected>— None —</option>
             <option value="N1">N402 · 1×100G</option>
-            <option value="N2" selected>N402 · 2×100G</option>
+            <option value="N2">N402 · 2×100G</option>
             <option value="N3">N801 · 1×400G/800G</option>
             <option value="N4">N602 · 2×400G</option>
           </select></div>
@@ -3239,7 +3240,8 @@ function draw2(){
   const gap  = (innerW/2 - RW) / 2;
   const gapB = (innerW/2 - RbotW) / 2;
   // Regen A, B (Working — top row)
-  const RaX=Math.round(innerL+gap);
+  const hasRegenB = !!(rblb || rblb2);   // Regen B (Working) เป็น optional — ไม่เลือก = ไม่มี site นี้
+  const RaX=hasRegenB ? Math.round(innerL+gap) : Math.round(innerL+(innerW-RW)/2);
   const RbX=Math.round(innerL+innerW/2+gap);
   // Regen C, D (Protection — bottom row)
   const RcX=Math.round(innerL+gapB);
@@ -3251,8 +3253,12 @@ function draw2(){
   const ramid=RtY+RtH/2, rbmid=RtY+RtH/2, rcmid=RbotY+RbotH/2, rdmid=RbotY+RbotH/2;
 
   drawFiber(ctx,SX+SW,sWy, RaX,ramid, K.teal2,false,'λ Working');
-  drawFiber(ctx,RaX+RW,ramid, RbX,rbmid, K.teal2,false,null);
-  drawFiber(ctx,RbX+RW,rbmid, KX,kWy, K.teal2,false,null);
+  if(hasRegenB){
+    drawFiber(ctx,RaX+RW,ramid, RbX,rbmid, K.teal2,false,null);
+    drawFiber(ctx,RbX+RW,rbmid, KX,kWy, K.teal2,false,null);
+  } else {
+    drawFiber(ctx,RaX+RW,ramid, KX,kWy, K.teal2,false,null);   // Regen A → Sink โดยตรง
+  }
   drawFiber(ctx,SX+SW,sPy, RcX,rcmid, K.teal2,true,'λ Protection');
   drawFiber(ctx,RcX+RbotW,rcmid, RdX,rdmid, K.teal2,true,null);
   drawFiber(ctx,RdX+RbotW,rdmid, KX,kPy, K.teal2,true,null);
@@ -3293,9 +3299,11 @@ function draw2(){
   T(ctx,'Working',RaX+RW/2,RtY-15,K.green2,12,'center',true);
   drawRegenCards(RaX,RtY,RW,RtH,ralb,ralb2,K.green2);
 
-  drawSite(ctx,RbX,RtY,RW,RtH,'REGEN B',CH[rbch]||'U16',K.green2,gv('b1-rbname'));
-  T(ctx,'Working',RbX+RW/2,RtY-15,K.green2,12,'center',true);
-  drawRegenCards(RbX,RtY,RW,RtH,rblb,rblb2,K.green2);
+  if(hasRegenB){
+    drawSite(ctx,RbX,RtY,RW,RtH,'REGEN B',CH[rbch]||'U16',K.green2,gv('b1-rbname'));
+    T(ctx,'Working',RbX+RW/2,RtY-15,K.green2,12,'center',true);
+    drawRegenCards(RbX,RtY,RW,RtH,rblb,rblb2,K.green2);
+  }
 
   // Regen C & D = Protection → purple2
   drawSite(ctx,RcX,RbotY,RbotW,RbotH,'REGEN C',CH[rcch]||'U16',K.purple2,gv('b1-rcname'));
@@ -3710,6 +3718,8 @@ function buildBom2(){
    R08  T404 (4-port) should pair with N402×2 or N602 (enough line capacity)
    R09  N801/N602 (400G/800G) cannot pair with T402 tributaries (speed mismatch)
    R10  Working path cards must be consistent end-to-end (Source→Regen→Sink)
+   R11  Regen ต้องมี port In + Out ครบ: ≥ 2 × line port ของ Source (นับ Slot 1 + Slot 2)
+        Regen ที่ optional (BKK-South Regen B Working) ไม่เลือกบอร์ด = ไม่มี site นี้ ไม่ถูกตรวจ
 
    cfg shape:
    { stb, slbW, slbP, ktb, klbW, klbP,
@@ -3759,11 +3769,31 @@ function validate(cfg, panelId) {
     mark([klbWId], 'err');
   }
 
-  // ── R05  Every regen site must have a line card ─────────────────────────
-  [...regenWorking, ...regenProtection].forEach(r => {
-    if (!r.lb) {
+  // ── R05  Every (non-optional) regen site must have a line card ──────────
+  // ── R11  Regen ต้องมี port In + Out ครบ (back-to-back 3R) ───────────────
+  //   1 wavelength ที่ผ่าน regen ใช้ 2 line port (1 In ฝั่ง Source + 1 Out ฝั่ง Sink)
+  //   ต้องการ = 2 × จำนวน line port ของ Source บน path นั้น · นับรวม Slot 1 + Slot 2
+  const allRegens = [
+    ...regenWorking.map(r => ({ ...r, path:'W' })),
+    ...regenProtection.map(r => ({ ...r, path:'P' })),
+  ];
+  allRegens.forEach(r => {
+    const rIds = [r.id, r.id2];
+    if (!r.lb && !r.lb2) {
+      if (r.optional) return;   // optional regen ไม่เลือก = ไม่มี site นี้ → ข้าม
       errs.push({ level:'err', title:`R05 · ${r.name}: ไม่มี Line Board`, body:'Regen site ต้องมี Line Board สำหรับทำ 3R regeneration' });
       mark([r.id], 'err');
+      return;
+    }
+    const have = pts(r.lb) + pts(r.lb2);
+    const srcLb = r.path === 'W' ? slbW : slbP;
+    const ch   = Math.max(1, pts(srcLb));
+    const need = ch * 2;
+    if (have < need) {
+      const parts = [r.lb && `Slot 1 ${r.lb.sh}`, r.lb2 && `Slot 2 ${r.lb2.sh}`].filter(Boolean).join(' + ');
+      errs.push({ level:'err', title:`R11 · ${r.name}: Port In/Out ไม่พอสำหรับ Regen (มี ${have} port, ต้องการ ${need} port)`,
+        body:`Regen ต้องมี port รับสัญญาณเข้า (In) และส่งออก (Out) — Source ฝั่งนี้ใช้ ${ch} line port จึงต้องการ ${ch} In + ${ch} Out = ${need} port แต่เลือกไว้ ${have} port (${parts}) แก้โดยเปลี่ยนเป็นการ์ด 2 port (เช่น N402 2×100G) หรือใส่การ์ดทั้ง Slot 1 และ Slot 2` });
+      mark(rIds, 'err');
     }
   });
 
@@ -3826,20 +3856,20 @@ function validate(cfg, panelId) {
   // ── R10  End-to-end path gen consistency (Working) ──────────────────────
   // Bug 2 fix: include klbW (Sink Working LB) in path — previously omitted,
   // allowing Source=TNS7 + Regens=TNS7 + Sink=TNS3 to pass undetected.
-  const wPathLbs = [slbW, ...regenWorking.map(r => r.lb), klbW].filter(Boolean);
+  const wPathLbs = [slbW, ...regenWorking.flatMap(r => [r.lb, r.lb2]), klbW].filter(Boolean);
   const wGens = [...new Set(wPathLbs.map(lb => lb.gen))];
   if (wGens.length > 1) {
     errs.push({ level:'err', title:'R10 · Working Path: ผสม Generation (TNS7/TNS3)', body:`Working path มีทั้ง ${wGens.join(' และ ')} ไม่สามารถ interoperate กันได้ ต้องใช้ series เดียวกันตลอด path` });
-    mark([slbWId, ...regenWorking.map(r => r.id), klbWId], 'err');
+    mark([slbWId, ...regenWorking.flatMap(r => [r.id, r.id2]), klbWId], 'err');
   }
 
   // ── R10  End-to-end path gen consistency (Protection) ───────────────────
   // Bug 2 fix: include klbP (Sink Protection LB) in path check.
-  const pPathLbs = [slbP, ...regenProtection.map(r => r.lb), klbP].filter(Boolean);
+  const pPathLbs = [slbP, ...regenProtection.flatMap(r => [r.lb, r.lb2]), klbP].filter(Boolean);
   const pGens = [...new Set(pPathLbs.map(lb => lb.gen))];
   if (pGens.length > 1) {
     errs.push({ level:'err', title:'R10 · Protection Path: ผสม Generation', body:`Protection path มีทั้ง ${pGens.join(' และ ')} ต้องใช้ series เดียวกันตลอด` });
-    mark([slbPId, ...regenProtection.map(r => r.id), klbPId], 'err');
+    mark([slbPId, ...regenProtection.flatMap(r => [r.id, r.id2]), klbPId], 'err');
   }
 
   // ── R08  T404 needs adequate line capacity ──────────────────────────────
@@ -3861,15 +3891,17 @@ function validate(cfg, panelId) {
   }
 
   // ── R02  Each regen gen must match its path Source gen ──────────────────
-  regenWorking.filter(r => r.lb).forEach(r => {
-    if (slbW && r.lb.gen !== gen(slbW)) {
-      errs.push({ level:'err', title:`R02 · ${r.name}: Gen Mismatch กับ Source`, body:`${r.name} ใช้ ${r.lb.gen} แต่ Source Line Board ใช้ ${gen(slbW)} ต้องใช้ series เดียวกัน` });
+  regenWorking.filter(r => r.lb || r.lb2).forEach(r => {
+    const rg = (r.lb || r.lb2).gen;
+    if (slbW && [r.lb, r.lb2].some(b => b && b.gen !== gen(slbW))) {
+      errs.push({ level:'err', title:`R02 · ${r.name}: Gen Mismatch กับ Source`, body:`${r.name} ใช้ ${rg} แต่ Source Line Board ใช้ ${gen(slbW)} ต้องใช้ series เดียวกัน` });
       mark([r.id], 'err');
     }
   });
-  regenProtection.filter(r => r.lb).forEach(r => {
-    if (slbP && r.lb.gen !== gen(slbP)) {
-      errs.push({ level:'err', title:`R02 · ${r.name}: Gen Mismatch กับ Source`, body:`${r.name} ใช้ ${r.lb.gen} แต่ Source Protection Line Board ใช้ ${gen(slbP)} ต้องใช้ series เดียวกัน` });
+  regenProtection.filter(r => r.lb || r.lb2).forEach(r => {
+    const rg = (r.lb || r.lb2).gen;
+    if (slbP && [r.lb, r.lb2].some(b => b && b.gen !== gen(slbP))) {
+      errs.push({ level:'err', title:`R02 · ${r.name}: Gen Mismatch กับ Source`, body:`${r.name} ใช้ ${rg} แต่ Source Protection Line Board ใช้ ${gen(slbP)} ต้องใช้ series เดียวกัน` });
       mark([r.id], 'err');
     }
   });
@@ -3894,7 +3926,7 @@ function validate(cfg, panelId) {
   </div>`;
 
   if (errCount === 0 && warnCount === 0) {
-    html2 += `<div class="val-alert ok"><span class="val-icon">✅</span><div><div class="val-title">Configuration Valid</div><div class="val-body">ตรวจสอบแล้ว — card ทุกใบถูกต้อง compatibility, generation, และ port capacity ครบ</div></div></div>`;
+    html2 += `<div class="val-alert ok"><span class="val-icon">✅</span><div><div class="val-title">Configuration Valid</div><div class="val-body">ตรวจสอบแล้ว — card ทุกใบถูกต้อง compatibility, generation, port capacity และ Regen In/Out port ครบ</div></div></div>`;
   }
 
   errs.forEach(e => {
@@ -3911,8 +3943,8 @@ function validate(cfg, panelId) {
   // val-err/val-warn classes on selects that became valid.
   const allFieldIds = [
     stbId, slbWId, slbPId, ktbId, klbWId, klbPId,
-    ...regenWorking.map(r => r.id),
-    ...regenProtection.map(r => r.id),
+    ...regenWorking.flatMap(r => [r.id, r.id2]),
+    ...regenProtection.flatMap(r => [r.id, r.id2]),
   ];
   allFieldIds.filter(Boolean).forEach(id => {
     const el = document.getElementById(id);
@@ -3925,6 +3957,11 @@ function validate(cfg, panelId) {
 }
 
 /* ── validate wrappers per option ─────────────────────────────────── */
+/* regenEntry: Regen 1 site = Slot 1 (id) + Slot 2 (id+'2'); optional=true → ไม่เลือกบอร์ดเลยได้ (ไม่มี site นี้) */
+function regenEntry(id, name, optional){
+  return { lb:LB[gv(id)] || null, lb2:LB[gv(id+'2')] || null, id, id2:id+'2', name, optional:!!optional };
+}
+
 function validate1() {
   // Option 1: 1 Working regen (Regen A), 1 Protection regen (Regen B)
   validate({
@@ -3936,8 +3973,8 @@ function validate1() {
     klbP: LB[gv('a1-klbp')] || null,
     stbId:'a1-stb', slbWId:'a1-slbw', slbPId:'a1-slbp',
     ktbId:'a1-ktb', klbWId:'a1-klbw', klbPId:'a1-klbp',
-    regenWorking:    [ { lb:LB[gv('a1-r1lb')] || null, id:'a1-r1lb', name:'Regen A (Working)' } ],
-    regenProtection: [ { lb:LB[gv('a1-r2lb')] || null, id:'a1-r2lb', name:'Regen B (Protection)' } ],
+    regenWorking:    [ regenEntry('a1-r1lb','Regen A (Working)') ],
+    regenProtection: [ regenEntry('a1-r2lb','Regen B (Protection)') ],
   }, 'val1');
 }
 
@@ -3952,8 +3989,8 @@ function validate4() {
     klbP: LB[gv('d1-klbp')] || null,
     stbId:'d1-stb', slbWId:'d1-slbw', slbPId:'d1-slbp',
     ktbId:'d1-ktb', klbWId:'d1-klbw', klbPId:'d1-klbp',
-    regenWorking:    [ { lb:LB[gv('d1-r1lb')] || null, id:'d1-r1lb', name:'Regen A (Working)' } ],
-    regenProtection: [ { lb:LB[gv('d1-r2lb')] || null, id:'d1-r2lb', name:'Regen B (Protection)' } ],
+    regenWorking:    [ regenEntry('d1-r1lb','Regen A (Working)') ],
+    regenProtection: [ regenEntry('d1-r2lb','Regen B (Protection)') ],
   }, 'val4');
 }
 
@@ -3969,12 +4006,12 @@ function validate2() {
     stbId:'b1-stb', slbWId:'b1-slbw', slbPId:'b1-slbp',
     ktbId:'b1-ktb', klbWId:'b1-klbw', klbPId:'b1-klbp',
     regenWorking: [
-      { lb:LB[gv('b1-ralb')] || null, id:'b1-ralb', name:'Regen A (Working)' },
-      { lb:LB[gv('b1-rblb')] || null, id:'b1-rblb', name:'Regen B (Working)' },
+      regenEntry('b1-ralb','Regen A (Working)'),
+      regenEntry('b1-rblb','Regen B (Working)',true),
     ],
     regenProtection: [
-      { lb:LB[gv('b1-rclb')] || null, id:'b1-rclb', name:'Regen C (Protection)' },
-      { lb:LB[gv('b1-rdlb')] || null, id:'b1-rdlb', name:'Regen D (Protection)' },
+      regenEntry('b1-rclb','Regen C (Protection)'),
+      regenEntry('b1-rdlb','Regen D (Protection)'),
     ],
   }, 'val2');
 }
@@ -4007,16 +4044,16 @@ function validate5() {
     stbId:'e1-stb', slbWId:'e1-slbw', slbPId:'e1-slbp',
     ktbId:'e1-ktb', klbWId:'e1-klbw', klbPId:'e1-klbp',
     regenWorking: [
-      { lb:LB[gv('e1-ralb')] || null, id:'e1-ralb', name:'Regen A (Working)' },
-      { lb:LB[gv('e1-rblb')] || null, id:'e1-rblb', name:'Regen B (Working)' },
-      { lb:LB[gv('e1-rclb')] || null, id:'e1-rclb', name:'Regen C (Working)' },
-      { lb:LB[gv('e1-rdlb')] || null, id:'e1-rdlb', name:'Regen D (Working)' },
+      regenEntry('e1-ralb','Regen A (Working)'),
+      regenEntry('e1-rblb','Regen B (Working)'),
+      regenEntry('e1-rclb','Regen C (Working)'),
+      regenEntry('e1-rdlb','Regen D (Working)'),
     ],
     regenProtection: [
-      { lb:LB[gv('e1-relb')] || null, id:'e1-relb', name:'Regen E (Protection)' },
-      { lb:LB[gv('e1-rflb')] || null, id:'e1-rflb', name:'Regen F (Protection)' },
-      { lb:LB[gv('e1-rglb')] || null, id:'e1-rglb', name:'Regen G (Protection)' },
-      { lb:LB[gv('e1-rhlb')] || null, id:'e1-rhlb', name:'Regen H (Protection)' },
+      regenEntry('e1-relb','Regen E (Protection)'),
+      regenEntry('e1-rflb','Regen F (Protection)'),
+      regenEntry('e1-rglb','Regen G (Protection)'),
+      regenEntry('e1-rhlb','Regen H (Protection)'),
     ],
   }, 'val5');
 }
