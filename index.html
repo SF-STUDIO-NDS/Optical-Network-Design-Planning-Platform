@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none';">
 <title>Optical Network Design & Planning Platform</title>
 <!-- Segoe UI is a system font, no import needed -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 :root {
   --bg:       #050811;
@@ -1110,6 +1111,137 @@ footer {
   .light .tab.on { color: var(--blue2); }
   .light .tab.on .tab-icon { background: var(--blue2); color: #fff; }
 }
+
+/* ===== SKIN v5 — "Spectrum Console" (override layer, logic untouched) ===== */
+:root{
+  --font-ui:'IBM Plex Sans Thai','IBM Plex Sans','Segoe UI',sans-serif;
+  --font-mono:'IBM Plex Mono',Consolas,monospace;
+  --spectrum:linear-gradient(90deg,#7c3aed,#2563eb,#06b6d4,#10b981,#facc15,#f97316,#ef4444);
+  --navy:#fbbf24; --acc-bg:rgba(251,191,36,.07);
+}
+.light{
+  --navy:#92580a; --acc-bg:rgba(180,83,9,.07);
+}
+body,select,input,button{font-family:var(--font-ui)}
+body{background:var(--bg);letter-spacing:.005em}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--spectrum)}
+.h-title{font-weight:600;letter-spacing:-.01em}
+.h-sub,.h-badge,.h-pill,#clk{font-family:var(--font-mono);letter-spacing:.04em}
+.tabbar{background:var(--surface)!important;border-bottom:1px solid var(--bd)!important}
+.tab{border-radius:0!important;border:0!important;background:transparent!important;color:var(--txt2);font-weight:500}
+.tab:hover{color:var(--txt);background:var(--surface2)!important}
+.tab.on{color:var(--navy)!important;background:var(--surface)!important;box-shadow:inset 0 -2px 0 var(--navy)}
+.cfg-card,.site-box,.spec-card,.chassis-card,.bom-wrap,.cst-wrap,.diag-box,.val-panel,.guide-modal,.arch-fig{
+  background:var(--surface)!important;border:1px solid var(--bd)!important;border-radius:6px!important;box-shadow:none!important}
+.site-box{border-left:3px solid var(--navy)!important;transition:border-color .15s,transform .15s}
+.site-box:hover,.spec-card:hover,.chassis-card:hover{border-color:var(--navy)!important;transform:translateY(-1px)}
+.site-label,.fl,.sec,.spec-k,th{font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.09em;font-size:10.5px!important;color:var(--txt3)}
+.sec{color:var(--txt)!important;font-size:12px!important}
+.sec-dot{background:var(--spectrum)!important;border-radius:1px!important}
+select,.site-name-input,.cst-input,.spare-input,.login-field input{
+  background:var(--surface2)!important;border:1px solid var(--bd)!important;border-radius:4px!important;color:var(--txt)!important}
+select:focus,.site-name-input:focus,.login-field input:focus{border-color:var(--navy)!important;box-shadow:0 0 0 3px var(--acc-bg)!important;outline:0}
+table{border-collapse:separate;border-spacing:0}
+thead tr{background:var(--surface2)!important}
+th{border-bottom:1px solid var(--bd)!important}
+td{border-bottom:1px solid var(--bd2)!important}
+td.pno,.pno,.usd-cell,.tot-cell,.qty-cell,.spec-v,.spec-card-pn,.spec-card-price,.cst-amount{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+tbody tr:hover td{background:var(--acc-bg)!important}
+tr.cst-grand td,tr.total-row td{border-top:1px solid var(--navy)!important}
+tr.cst-grand .cst-amount{color:var(--navy)!important;font-size:1.25em}
+.spec-card-header{border-bottom:1px solid var(--bd)!important}
+.spec-tag{border-radius:2px!important;font-family:var(--font-mono);font-size:10px}
+.theme-toggle,.guide-btn{border-radius:4px!important;background:var(--surface2)!important;border:1px solid var(--bd)!important}
+.theme-toggle:hover,.guide-btn:hover{border-color:var(--navy)!important}
+/* login */
+#login-overlay{background:var(--bg)!important;position:fixed;overflow:hidden}
+.login-box{position:relative;background:var(--surface)!important;border:1px solid var(--bd)!important;border-radius:8px!important;
+  box-shadow:0 30px 80px rgba(0,0,0,.5)!important;overflow:hidden}
+.login-box::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--navy)}
+.login-title{font-weight:600;letter-spacing:-.01em}
+.login-subtitle{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em}
+.login-btn{background:var(--navy)!important;color:#1a1204!important;border:0!important;border-radius:4px!important;font-weight:600}
+.light .login-btn{color:#fff!important}
+.login-btn:hover{filter:brightness(1.08)}
+::selection{background:var(--navy);color:#111}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== FIX: Thai heading overlap ===== */
+body{line-height:1.6}
+.sec,.site-label,.fl,th,.span-panel-title,.spec-card-name,.chassis-name,.guide-section-title,.h-title,.h-sub,.tab,.cst-name,.login-title,.login-subtitle,.spec-k,.sec *,.site-label *{
+  font-family:var(--font-ui)!important;line-height:1.7!important;text-transform:none!important}
+.sec{font-size:14px!important;letter-spacing:.02em!important;font-weight:600;margin-bottom:16px!important;padding-top:2px}
+.site-label{font-size:13.5px!important;letter-spacing:0!important;padding-bottom:12px!important;align-items:center}
+.fl{font-size:12px!important;letter-spacing:.02em!important;margin-bottom:6px!important;font-weight:500}
+th{font-size:12px!important;letter-spacing:.02em!important;padding:12px 16px!important;white-space:nowrap;font-weight:600}
+.span-panel-title{letter-spacing:.03em!important}
+.h-sub{font-size:11.5px!important;letter-spacing:.02em!important;margin-top:2px}
+.h-title{letter-spacing:0!important}
+.tab{height:auto!important;min-height:52px;padding:6px 18px!important}
+.sec-dot{width:8px!important;height:8px!important}
+/* keep header dark in both themes so its white text stays legible */
+/* English/ID-style labels keep mono feel only where short */
+.spec-card-pn,.pno{font-family:var(--font-mono)!important;line-height:1.5!important}
+
+/* ===== FIX: keep sticky header + tabbar, opaque so content never shows through ===== */
+header{position:sticky!important;top:0!important;z-index:300!important;backdrop-filter:none!important}
+.tabbar{position:sticky!important;top:66px!important;z-index:200!important;background:var(--surface)!important;align-items:stretch!important}
+.tab{height:auto!important;min-height:54px!important}
+main{position:relative;z-index:1}
+
+/* ===== SINK keeps its own colour (sky blue) — distinct from Regen amber/purple ===== */
+.site-box[style*="--blue2"]{border-left-color:var(--blue2)!important}
+.site-box[style*="--blue2"]:hover{border-color:var(--blue2)!important}
+.site-box[style*="--green2"]{border-left-color:var(--green2)!important}
+.site-box[style*="--amber2"]{border-left-color:var(--amber2)!important}
+.site-box[style*="--purple2"]{border-left-color:var(--purple2)!important}
+.site-box[style*="--teal2"]{border-left-color:var(--teal2)!important}
+
+
+
+/* ===== ROUTE MAP — layout only (original colours) ===== */
+.route-map{margin-bottom:28px}
+.rm-wrap{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr)!important;border-radius:8px!important}
+.rm-wrap.rm-2{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important}
+.rm-map{padding:20px!important;min-height:420px}
+.rm-mid,.rm-sel{padding:22px 24px!important}
+.rm-sel label,.rm-sel-title{font-family:var(--font-ui)!important;letter-spacing:.02em!important;line-height:1.6;font-weight:600}
+.rm-sel select{padding:9px 10px!important}
+@media (max-width:1000px){.rm-wrap,.rm-wrap.rm-2{grid-template-columns:minmax(0,1fr)!important}.rm-map{min-height:300px}}
+
+/* ===== LARGER HEADINGS ===== */
+.sec{font-size:20px!important;font-weight:700!important;letter-spacing:.01em!important;margin-bottom:18px!important;gap:14px!important}
+.sec-dot{width:10px!important;height:10px!important}
+.site-label{font-size:17px!important;font-weight:700!important}
+.site-icon{width:28px!important;height:28px!important;font-size:15px!important}
+.span-panel-title{font-size:16px!important;letter-spacing:.02em!important}
+.spec-card-name,.chassis-name{font-size:17px!important;font-weight:700!important}
+.spec-card-pn{font-size:12px!important}
+.spec-card-price{font-size:15px!important}
+.chassis-role,.spec-k{font-size:13px!important}
+.fl{font-size:13.5px!important;font-weight:600!important}
+th{font-size:13.5px!important}
+.cst-name{font-size:15px!important}
+.rm-sel label{font-size:13.5px!important}
+.rm-sel-title{font-size:14.5px!important}
+.tab{font-size:15.5px!important}
+.h-title{font-size:21px!important;font-weight:700!important}
+.h-sub{font-size:12.5px!important}
+.cap-title{font-size:16px!important}
+.cap-note{font-size:13.5px!important}
+.guide-section-title{font-size:17px!important}
+
+
+/* ===== Capacity preset bar ===== */
+.cap-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;padding:12px 16px;
+  background:var(--acc-bg);border:1px dashed var(--navy);border-radius:8px}
+.cap-title{font-weight:700;color:var(--navy);font-size:14px;white-space:nowrap}
+.cap-sel{min-width:210px;max-width:260px;font-weight:600}
+.cap-note{font-size:12.5px;color:var(--txt2);line-height:1.6}
+
+.cap-reapply{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:6px;cursor:pointer;
+  color:var(--navy);background:transparent;border:1px solid var(--navy)}
+.cap-reapply:hover{background:var(--navy);color:#111}
 </style>
 </head>
 <body>
@@ -1216,6 +1348,8 @@ footer {
      OPTION 1
 ════════════════════════════════════════════════════ -->
 <div class="pane" id="p0" role="tabpanel" aria-labelledby="tab-p0" tabindex="0" hidden>
+  <div class="sec mb"><div class="sec-dot"></div>Route Map — BKK-NorthEast(Border)</div>
+  <div id="routemap-1" class="route-map"></div>
   <div class="sec mb"><div class="sec-dot"></div>Configuration — BKK-NorthEast(Border) &nbsp;·&nbsp; Source › Regen A (Working) / Regen B (Protection) › Sink</div>
   <div class="cfg-card">
     <div class="cfg-row cfg-opt1">
@@ -1349,8 +1483,6 @@ footer {
 
 
   <div id="val1" class="val-panel"></div>
-  <div class="sec mb"><div class="sec-dot"></div>Route Map — BKK-NorthEast(Border)</div>
-  <div id="routemap-1" class="route-map"></div>
   <div class="sec mb"><div class="sec-dot"></div>Topology Diagram — BKK-NorthEast(Border)</div>
   <div id="svc1"></div>
   <div class="diag-box"><button class="export-btn" onclick="exportPNG('c1','BKK-NorthEast(Border)-Topology')">⬇ Export PNG</button><canvas id="c1"></canvas></div>
@@ -1371,6 +1503,8 @@ footer {
      (โครงสร้างเดียวกับ Option 1: 2 Regen · ต่างกันที่ Route Map)
 ════════════════════════════════════════════════════ -->
 <div class="pane" id="p3" role="tabpanel" aria-labelledby="tab-p3" tabindex="0" hidden>
+  <div class="sec mb"><div class="sec-dot"></div>Route Map — BKK-North(Border)</div>
+  <div id="routemap-4" class="route-map"></div>
   <div class="sec mb"><div class="sec-dot"></div>Configuration — BKK-North(Border) &nbsp;·&nbsp; Source › Regen A (Working) / Regen B (Protection) › Sink</div>
   <div class="cfg-card">
     <div class="cfg-row cfg-opt1">
@@ -1504,8 +1638,6 @@ footer {
 
 
   <div id="val4" class="val-panel"></div>
-  <div class="sec mb"><div class="sec-dot"></div>Route Map — BKK-North(Border)</div>
-  <div id="routemap-4" class="route-map"></div>
   <div class="sec mb"><div class="sec-dot"></div>Topology Diagram — BKK-North(Border)</div>
   <div id="svc4"></div>
   <div class="diag-box"><button class="export-btn" onclick="exportPNG('c4','BKK-North(Border)-Topology')">⬇ Export PNG</button><canvas id="c4"></canvas></div>
@@ -1536,6 +1668,8 @@ footer {
      OPTION 2
 ════════════════════════════════════════════════════ -->
 <div class="pane" id="p1" role="tabpanel" aria-labelledby="tab-p1" tabindex="0" hidden>
+  <div class="sec mb"><div class="sec-dot"></div>Route Map — BKK-South(Border)</div>
+  <div id="routemap-2" class="route-map"></div>
   <div class="sec mb"><div class="sec-dot"></div>Configuration — BKK-South(Border) &nbsp;·&nbsp; Source › Regen A / Regen B (optional) (Working) / Regen C/D (Protection) › Sink</div>
   <div class="cfg-card">
     <div class="cfg-row cfg-opt2">
@@ -1699,8 +1833,6 @@ footer {
 
 
   <div id="val2" class="val-panel"></div>
-  <div class="sec mb"><div class="sec-dot"></div>Route Map — BKK-South(Border)</div>
-  <div id="routemap-2" class="route-map"></div>
   <div class="sec mb"><div class="sec-dot"></div>Topology Diagram — BKK-South(Border)</div>
   <div id="svc2"></div>
   <div class="diag-box"><button class="export-btn" onclick="exportPNG('c2','BKK-South(Border)-Topology')">⬇ Export PNG</button><canvas id="c2"></canvas></div>
@@ -1720,6 +1852,8 @@ footer {
      OPTION 3 — No Regen
 ════════════════════════════════════════════════════ -->
 <div class="pane" id="p2" role="tabpanel" aria-labelledby="tab-p2" tabindex="0" hidden>
+  <div class="sec mb"><div class="sec-dot"></div>Route Map — BKK-BKK</div>
+  <div id="routemap-3" class="route-map"></div>
   <div class="sec mb"><div class="sec-dot"></div>Configuration — BKK-BKK &nbsp;·&nbsp; Source › Sink (No Regeneration)</div>
   <div class="cfg-card">
     <div class="cfg-row" style="grid-template-columns:1fr 1fr;gap:14px">
@@ -1788,8 +1922,6 @@ footer {
   </div>
 
   <div id="val3" class="val-panel"></div>
-  <div class="sec mb"><div class="sec-dot"></div>Route Map — BKK-BKK</div>
-  <div id="routemap-3" class="route-map"></div>
   <div class="sec mb"><div class="sec-dot"></div>Topology Diagram — BKK-BKK</div>
   <div id="svc3"></div>
   <div class="diag-box"><button class="export-btn" onclick="exportPNG('c3','BKK-BKK-Topology')">⬇ Export PNG</button><canvas id="c3"></canvas></div>
@@ -1809,6 +1941,8 @@ footer {
      OPTION 5 — 8 Regen
 ════════════════════════════════════════════════════ -->
 <div class="pane" id="p4" role="tabpanel" aria-labelledby="tab-p4" tabindex="0" hidden>
+  <div class="sec mb"><div class="sec-dot"></div>Route Map — North(Border)-South(Border)</div>
+  <div id="routemap-5" class="route-map"></div>
   <div class="sec mb"><div class="sec-dot"></div>Configuration — North(Border)-South(Border) &nbsp;·&nbsp; Source › Regen A/B/C (Working) + Regen D (optional) / Regen E/F/G/H (Protection) › Sink</div>
   <div class="cfg-card">
     <div class="cfg-row" style="grid-template-columns:repeat(10,1fr);gap:10px">
@@ -1987,8 +2121,6 @@ footer {
   </div>
 
   <div id="val5" class="val-panel"></div>
-  <div class="sec mb"><div class="sec-dot"></div>Route Map — North(Border)-South(Border)</div>
-  <div id="routemap-5" class="route-map"></div>
   <div class="sec mb"><div class="sec-dot"></div>Topology Diagram — North(Border)-South(Border)</div>
   <div id="svc5"></div>
   <div class="diag-box"><button class="export-btn" onclick="exportPNG('c5','North(Border)-South(Border)-Topology')">⬇ Export PNG</button><canvas id="c5"></canvas></div>
@@ -4833,7 +4965,7 @@ function rmRender(n){
   const auto = rmView(all);
   const full = (g('routemap-' + n).dataset.full === '1');
   const [vx, vy, vw, vh] = (full || auto.whole) ? rmView([]).box : auto.box;
-  const sc = Math.min(440 / vw, 380 / vh), u = 1 / sc;     // u = 1 px ในหน่วยของแผนที่ (ให้ขนาดจุด/เส้นคงที่ไม่ว่าซูมแค่ไหน)
+  const sc = Math.min(600 / vw, 540 / vh), u = 1 / sc;     // u = 1 px ในหน่วยของแผนที่ (ให้ขนาดจุด/เส้นคงที่ไม่ว่าซูมแค่ไหน)
   /* Regen คนละไซต์แต่พิกัดซ้อนกัน (เช่น PKN_1 / PKN_2) → แยกออกไปทาง "ด้านของเส้นตัวเอง":
      Working โค้งไปด้านหนึ่ง Protection โค้งไปอีกด้าน ถ้าแยกซ้าย/ขวาตามลำดับในลิสต์ เส้นจะวิ่งข้ามไปหาจุดของอีกเส้นแล้วไขว้กัน */
   const sideOf = bend => {                                    // ทิศที่เส้น bend นั้นโค้งออก (ตรงกับสูตร control point ด้านล่าง)
@@ -5091,5 +5223,86 @@ function updRouteMaps(){ [1, 2, 3, 4, 5].forEach(n => { try{ rmRender(n); }catch
 </div>
 
 <div id="toast" role="status" aria-live="polite" style="position:fixed;bottom:24px;right:24px;z-index:9999;background:var(--surface);border:1px solid var(--green-bd);color:var(--green);border-radius:8px;padding:10px 18px;font-size:13px;font-weight:600;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;pointer-events:none;min-width:180px;text-align:center;"></div>
+<script>
+/* ===== Capacity preset: เลือก 100G / 200G / 400G แล้วเลือกการ์ดให้อัตโนมัติ ===== */
+(function(){
+  var MAP = {
+    '100G': { trib:'T402 · 1×100GE', line:'N402 · 1×100G', note:'T402 1×100GE + N402 1×100G' },
+    '200G': { trib:'T402 · 2×100GE', line:'N402 · 2×100G', note:'T402 2×100GE + N402 2×100G' },
+    '400G': { trib:'T404 · 4×100GE', line:'N801 · 1×400G/800G', note:'T404 4×100GE + N801 1×400G/800G' }
+  };
+  function pick(sel, prefix, avoid){
+    var o = Array.prototype.find.call(sel.options, function(x){
+      var t = x.textContent.trim();
+      return t.indexOf(prefix) === 0 && !(avoid && t.indexOf(avoid) > -1);
+    });
+    return o ? o.value : null;
+  }
+  function kind(sel){
+    var t = Array.prototype.map.call(sel.options, function(o){ return o.textContent; }).join('|');
+    if(/T40[1-4]/.test(t)) return 'trib';
+    if(/N(402|801|602)/.test(t)) return 'line';
+    return null;
+  }
+  function labelOf(sel){
+    var ff = sel.closest('.ff'), fl = ff && ff.querySelector('.fl');
+    return fl ? fl.textContent.toLowerCase() : '';
+  }
+  var applying = false;
+  function apply(card, cap){
+    var m = MAP[cap]; if(!m) return;
+    applying = true;
+    card.querySelectorAll('select').forEach(function(sel){
+      if(sel.classList.contains('cap-sel')) return;
+      var k = kind(sel); if(!k) return;
+      var lab = labelOf(sel), v = null;
+      if(k === 'trib'){ v = pick(sel, m.trib, '40km'); }
+      else if(/slot\s*2/.test(lab)){ return; }
+      else if(/slot\s*1/.test(lab)){
+        var def = Array.prototype.find.call(sel.options, function(o){ return o.defaultSelected; });
+        if(!((def && def.value) || sel.value)) return;       // Regen ที่เป็น optional และยังไม่ได้ใช้ → คงไว้
+        v = pick(sel, m.line);
+      } else { v = pick(sel, m.line); }
+      if(v !== null) sel.value = v;
+    });
+    applying = false;
+    if(typeof upd === 'function') upd();
+  }
+  function init(){
+    document.querySelectorAll('.cfg-card').forEach(function(card){
+      if(card.querySelector('.cap-bar')) return;
+      var bar = document.createElement('div');
+      bar.className = 'cap-bar';
+      bar.innerHTML = '<div class="cap-title">⚡ Capacity</div>' +
+        '<select class="cap-sel" aria-label="Capacity preset">' +
+        '<option value="">— กำหนดเอง (Manual) —</option><option>100G</option><option>200G</option><option>400G</option></select>' +
+        '<div class="cap-note">เลือกแล้วระบบจะเลือก Tributary + Line Board ให้ทุกไซต์ · ปรับแก้เองต่อได้</div>';
+      card.insertBefore(bar, card.firstChild);
+      var cs = bar.querySelector('.cap-sel'), note = bar.querySelector('.cap-note');
+      var re = document.createElement('button');
+      re.type = 'button'; re.className = 'cap-reapply'; re.hidden = true;
+      re.textContent = '↻ ใช้ค่าตาม Capacity ใหม่';
+      bar.insertBefore(re, note);
+      function setNote(){
+        if(!cs.value){ note.textContent = 'โหมดกำหนดเอง — เลือกการ์ดเองได้ทุกช่อง'; re.hidden = true; return; }
+        note.textContent = cs.value + ' → ' + MAP[cs.value].note + (edited ? ' · มีการแก้การ์ดเองแล้ว' : '');
+        re.hidden = !edited;
+      }
+      var edited = false;
+      cs.addEventListener('change', function(){
+        edited = false; setNote();
+        if(cs.value) apply(card, cs.value);
+      });
+      re.addEventListener('click', function(){ edited = false; setNote(); apply(card, cs.value); });
+      card.addEventListener('change', function(e){
+        if(applying || e.target === cs || e.target.tagName !== 'SELECT') return;
+        if(cs.value){ edited = true; setNote(); }   // คง Capacity ที่เลือกไว้ ไม่รีเซ็ต
+      });
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
 </body>
 </html>
