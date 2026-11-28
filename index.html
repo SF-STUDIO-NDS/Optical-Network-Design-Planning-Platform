@@ -1242,6 +1242,11 @@ th{font-size:13.5px!important}
 .cap-reapply{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:6px;cursor:pointer;
   color:var(--navy);background:transparent;border:1px solid var(--navy)}
 .cap-reapply:hover{background:var(--navy);color:#111}
+
+/* ===== Route Map dropdown labels: larger + bolder + higher contrast ===== */
+.rm-sel label,.rm-sel-grid label{font-size:16px!important;font-weight:700!important;color:var(--txt)!important;letter-spacing:.01em!important;line-height:1.6!important;margin-bottom:4px!important}
+.rm-sel-title{font-size:17px!important;font-weight:800!important;color:var(--txt)!important}
+.rm-sel select{font-size:14.5px!important;font-weight:500}
 </style>
 </head>
 <body>
@@ -3920,6 +3925,7 @@ function buildBom2(){
    R08  T404 (4-port) should pair with N402×2 or N602 (enough line capacity)
    R09  N801/N602 (400G/800G) cannot pair with T402 tributaries (speed mismatch)
    R10  Working path cards must be consistent end-to-end (Source→Regen→Sink)
+   R12  (warn) Regen มี port เกินความต้องการ (> 2 × line port ของ Source)
    R11  Regen ต้องมี port In + Out ครบ: ≥ 2 × line port ของ Source (นับ Slot 1 + Slot 2)
         Regen ที่ optional (BKK-South Regen B Working, North-South Regen D Working) ไม่เลือกบอร์ด = ไม่มี site นี้ ไม่ถูกตรวจ
 
@@ -3996,6 +4002,11 @@ function validate(cfg, panelId) {
       errs.push({ level:'err', title:`R11 · ${r.name}: Port In/Out ไม่พอสำหรับ Regen (มี ${have} port, ต้องการ ${need} port)`,
         body:`Regen ต้องมี port รับสัญญาณเข้า (In) และส่งออก (Out) — Source ฝั่งนี้ใช้ ${ch} line port จึงต้องการ ${ch} In + ${ch} Out = ${need} port แต่เลือกไว้ ${have} port (${parts}) แก้โดยเปลี่ยนเป็นการ์ด 2 port (เช่น N402 2×100G) หรือใส่การ์ดทั้ง Slot 1 และ Slot 2` });
       mark(rIds, 'err');
+    } else if (have > need) {
+      const parts2 = [r.lb && `Slot 1 ${r.lb.sh}`, r.lb2 && `Slot 2 ${r.lb2.sh}`].filter(Boolean).join(' + ');
+      errs.push({ level:'warn', title:`R12 · ${r.name}: Port เกินความต้องการ (มี ${have} port, ต้องการ ${need} port)`,
+        body:`Source ฝั่งนี้ใช้ ${ch} line port → Regen ต้องการ ${ch} In + ${ch} Out = ${need} port แต่เลือกไว้ ${have} port (${parts2}) ซึ่งเกินที่ใช้จริง ${have - need} port — ลดการ์ดเพื่อประหยัดต้นทุน หรือตรวจสอบว่า Capacity ของ Source ตรงกับที่ต้องการ` });
+      mark(rIds, 'warn');
     }
   });
 
@@ -5227,9 +5238,15 @@ function updRouteMaps(){ [1, 2, 3, 4, 5].forEach(n => { try{ rmRender(n); }catch
 /* ===== Capacity preset: เลือก 100G / 200G / 400G แล้วเลือกการ์ดให้อัตโนมัติ ===== */
 (function(){
   var MAP = {
-    '100G': { trib:'T402 · 1×100GE', line:'N402 · 1×100G', note:'T402 1×100GE + N402 1×100G' },
-    '200G': { trib:'T402 · 2×100GE', line:'N402 · 2×100G', note:'T402 2×100GE + N402 2×100G' },
-    '400G': { trib:'T404 · 4×100GE', line:'N801 · 1×400G/800G', note:'T404 4×100GE + N801 1×400G/800G' }
+    '100G': { trib:'T402 · 1×100GE', line:'N402 · 1×100G',
+              r1:'N402 · 2×100G', r2:null,
+              note:'Source/Sink: T402 1×100GE + N402 1×100G · Regen: N402 2×100G (2 port = In+Out)' },
+    '200G': { trib:'T402 · 2×100GE', line:'N402 · 2×100G',
+              r1:'N402 · 2×100G', r2:'N402 · 2×100G',
+              note:'Source/Sink: T402 2×100GE + N402 2×100G · Regen: N402 2×100G ×2 slot (4 port)' },
+    '400G': { trib:'T404 · 4×100GE', line:'N801 · 1×400G/800G',
+              r1:'N801 · 1×400G/800G', r2:'N801 · 1×400G/800G',
+              note:'Source/Sink: T404 4×100GE + N801 · Regen: N801 ×2 slot (2 port = In+Out)' }
   };
   function pick(sel, prefix, avoid){
     var o = Array.prototype.find.call(sel.options, function(x){
@@ -5257,11 +5274,14 @@ function updRouteMaps(){ [1, 2, 3, 4, 5].forEach(n => { try{ rmRender(n); }catch
       var k = kind(sel); if(!k) return;
       var lab = labelOf(sel), v = null;
       if(k === 'trib'){ v = pick(sel, m.trib, '40km'); }
-      else if(/slot\s*2/.test(lab)){ return; }
+      else if(/slot\s*2/.test(lab)){ return; }            // slot 2 จัดการพร้อม slot 1
       else if(/slot\s*1/.test(lab)){
         var def = Array.prototype.find.call(sel.options, function(o){ return o.defaultSelected; });
         if(!((def && def.value) || sel.value)) return;       // Regen ที่เป็น optional และยังไม่ได้ใช้ → คงไว้
-        v = pick(sel, m.line);
+        v = pick(sel, m.r1);
+        var box = sel.closest('.site-box'), s2 = null;
+        if(box) box.querySelectorAll('select').forEach(function(x){ if(/slot\s*2/.test(labelOf(x))) s2 = x; });
+        if(s2){ var v2 = m.r2 ? pick(s2, m.r2) : ''; if(v2 !== null) s2.value = v2; }
       } else { v = pick(sel, m.line); }
       if(v !== null) sel.value = v;
     });
