@@ -1316,6 +1316,10 @@ th{font-size:13.5px!important}
     <span class="tab-icon">▦</span>
     Architecture
   </button>
+  <button type="button" class="tab" role="tab" id="tab-p1" aria-controls="p1" tabindex="-1" aria-selected="false" onclick="sw(1)" aria-label="BKK-South(Border)">
+    <span class="tab-icon">◈</span>
+    BKK-South(Border)
+  </button>
   <button type="button" class="tab" role="tab" id="tab-p0" aria-controls="p0" tabindex="-1" aria-selected="false" onclick="sw(0)" aria-label="BKK-NorthEast(Border)">
     <span class="tab-icon">◈</span>
     BKK-NorthEast(Border)
@@ -1323,10 +1327,6 @@ th{font-size:13.5px!important}
   <button type="button" class="tab" role="tab" id="tab-p3" aria-controls="p3" tabindex="-1" aria-selected="false" onclick="sw(3)" aria-label="BKK-North(Border)">
     <span class="tab-icon">◈</span>
     BKK-North(Border)
-  </button>
-  <button type="button" class="tab" role="tab" id="tab-p1" aria-controls="p1" tabindex="-1" aria-selected="false" onclick="sw(1)" aria-label="BKK-South(Border)">
-    <span class="tab-icon">◈</span>
-    BKK-South(Border)
   </button>
   <button type="button" class="tab regen-none" role="tab" id="tab-p2" aria-controls="p2" tabindex="-1" aria-selected="false" onclick="sw(2)" aria-label="BKK-BKK">
     <span class="tab-icon">◈</span>
@@ -2277,9 +2277,9 @@ th{font-size:13.5px!important}
   <div class="spec-section">
     <div class="sec mb"><div class="sec-dot"></div>Line Boards — TNS7 / TNS3 Series · DWDM Coherent</div>
     <div class="info-banner">
-      <strong>Line boards</strong> provide coherent DWDM transmission over the ITU-T G.694.1 C-Band (50 GHz grid). TNS7 series uses DP-QPSK modulation for 100G. TNS3 series supports 400G (QPSK) and 800G (S16QAM) with advanced DSP. CFP pluggable coherent optics.
+      <strong>Line boards</strong> provide coherent DWDM transmission over the ITU-T G.694.1 C-Band. TNS7 series (N402) uses DP-QPSK modulation for 100G on a 50 GHz grid. TNS3 series (N801/N602) supports 400G (QPSK) and 800G (S16QAM) with advanced DSP on a 75 GHz grid. CFP pluggable coherent optics.
     </div>
-    <div class="warn-banner">⚠ <strong>Suffix guide:</strong> C06 = 1×CFP module (1×100G) &nbsp;·&nbsp; C061 = 2×CFP modules (2×100G) &nbsp;·&nbsp; AF3 = 400G/800G single port &nbsp;·&nbsp; AF4 = dual 400G port</div>
+    <div class="warn-banner">⚠ <strong>Suffix guide:</strong> C01M = 1×CFP module (1×100G) &nbsp;·&nbsp; C02M = 2×CFP modules (2×100G) &nbsp;·&nbsp; AF3 = 400G/800G single port &nbsp;·&nbsp; AF4 = dual 400G port</div>
     <div class="spec-cards">
 
       <div class="spec-card">
@@ -2854,7 +2854,7 @@ th{font-size:13.5px!important}
 <div class="pane" id="p6" role="tabpanel" aria-labelledby="tab-p6" tabindex="0" hidden>
   <div class="sec mb"><div class="sec-dot"></div>ITU-T C-Band Wavelength Channel Plan — G.694.1 · 50 GHz Grid · 96 Channels</div>
   <div class="info-banner">
-    <strong>C-Band Wavelength Grid</strong> ตาม ITU-T G.694.1: ความถี่ศูนย์กลาง 193.1 THz ช่วง 191.35 – 196.10 THz · 50 GHz spacing · 96 channels · C-band (1530–1565 nm). คลิก channel เพื่อ assign หรือ unassign. ใช้ dropdown เพื่อกำหนด service ให้แต่ละ channel.
+    <strong>C-Band Wavelength Grid</strong> ตาม ITU-T G.694.1: ความถี่ศูนย์กลาง 193.1 THz ช่วง 191.35 – 196.10 THz · 50 GHz spacing · 96 channels · C-band (1530–1565 nm). คลิก channel เพื่อ assign หรือ unassign. ใช้ dropdown เพื่อกำหนด service ให้แต่ละ channel. <br><strong>หมายเหตุ:</strong> กริดนี้เป็น 50 GHz fixed-grid ใช้วางแผน 100G (TNS7 · N402) ส่วน 400G/800G (TNS3 · N801/N602) ใช้ช่อง 75 GHz ซึ่งกว้างกว่า 1 ช่องในกริดนี้และต้องจัดสรรแบบ flex-grid — ตารางนี้ยังไม่รองรับการจัดสรรดังกล่าว.
   </div>
   <div class="wdm-legend-row" id="wdm-legend">
     <div class="wdm-legend-item"><div class="wdm-legend-dot" style="background:#10b981"></div>Assigned — Working</div>
@@ -3540,27 +3540,17 @@ function calcServiceBW(cfg, elId) {
 
   const { stb, slbW, slbP, ktb, klbW, klbP } = cfg;
 
-  // Derive working & protection channel BW from Line Board
-  function lbBW(lb) {
-    if (!lb) return null;
-    if (lb.gen === 'TNS3') {
-      if (lb.ports === 2) return { bw: 400, label: '400G', ch: 2 }; // N602 2×400G
-      return { bw: 400, label: '400G', ch: 1 };                      // N801 1×400G/800G → 400G coherent
-    }
-    // TNS7: N402
-    return { bw: 100, label: '100G', ch: lb.ports }; // 1 or 2 × 100G
-  }
-
-  // Client-side capacity from tributary board
+  // Service BW: n wavelength × rate ต่อ port (รูปแบบ 1 card 2 port = main+backup → n = 1)
   function tbCap(tb) {
     if (!tb) return null;
     return { ports: tb.ports, portBW: 100 }; // all T402/T404 are 100GE client
   }
-
-  const wLineSrc = lbBW(slbW);
-  const wLineSnk = lbBW(klbW);
-  const pLineSrc = lbBW(slbP);
-  const pLineSnk = lbBW(klbP);
+  const sI = endInfo(stb, slbW, slbP), kI = endInfo(ktb, klbW, klbP);
+  const toLine = i => (i && i.n) ? { bw: i.rate, ch: i.n } : null;
+  const wLineSrc = slbW ? toLine(sI) : null;
+  const wLineSnk = klbW ? toLine(kI) : null;
+  const pLineSrc = (slbP || (sI && sI.inCard)) ? toLine(sI) : null;   // backup ในใบเดียวกันก็นับว่ามี Protection
+  const pLineSnk = (klbP || (kI && kI.inCard)) ? toLine(kI) : null;
   const srcTB = tbCap(stb);
   const snkTB = tbCap(ktb);
 
@@ -3917,16 +3907,18 @@ function buildBom2(){
    Rules:
    R01  Line card gen must be same across Working & Protection on same path
    R02  Working line card (Source) must match Regen line card (same gen/speed)
-   R03  Source total port count (Working+Protection) must equal Sink total port count
-   R04  Tributary ports must be ≤ Line card ports (no orphaned clients)
+   R03  Source ↔ Sink สมมาตร: n (wavelength) · ความเร็ว line · จำนวน port Tributary ต้องเท่ากัน (layout 1 card/2 card ต่างกัน = warn)
+   R04  ความจุ Line (n × rate) ต้อง ≥ ความจุ Tributary (Trib↔Line ต่อกันผ่าน backplane)
    R05  Regen must have line card selected (can't be empty)
    R06  Source & Sink must have both Tributary and Line cards
    R07  Working LB gen must match Protection LB gen (mixing TNS7/TNS3 ⚠)
-   R08  T404 (4-port) should pair with N402×2 or N602 (enough line capacity)
+   R13  Line ต้องมี main+backup: 1 card ต้องมี 2 port (ถ้า 1 port ต้องมี Protection อีก 1 ใบ)
+   R14  2 card (Working+Protection) ต้องมี port เท่ากัน  · (R08 รวมเข้ากับ R04 แล้ว)
+   n = wavelength ต่อเส้นทาง: 1 card 2 port → n=1 · 2 card → n = port ต่อใบ · Source/Sink ต้องมี line port รวม 2n
    R09  N801/N602 (400G/800G) cannot pair with T402 tributaries (speed mismatch)
    R10  Working path cards must be consistent end-to-end (Source→Regen→Sink)
-   R12  (warn) Regen มี port เกินความต้องการ (> 2 × line port ของ Source)
-   R11  Regen ต้องมี port In + Out ครบ: ≥ 2 × line port ของ Source (นับ Slot 1 + Slot 2)
+   R12  (warn) Regen มี port เกินความต้องการ (> 2n)
+   R11  Regen ต้องมี port In + Out ครบ: ≥ 2n (นับ Slot 1 + Slot 2) ต่อเส้นทาง
         Regen ที่ optional (BKK-South Regen B Working, North-South Regen D Working) ไม่เลือกบอร์ด = ไม่มี site นี้ ไม่ถูกตรวจ
 
    cfg shape:
@@ -3935,6 +3927,21 @@ function buildBom2(){
      regenWorking:    [ {lb, id, name}, … ],   ← array, ไม่จำกัดจำนวน
      regenProtection: [ {lb, id, name}, … ] }
 ════════════════════════════════════════════════════════════════════════════ */
+
+/* ── Line-card concept (Source / Sink) ───────────────────────────────────
+   n = จำนวน wavelength ต่อเส้นทาง · แต่ละ wavelength ต้องมี main 1 port + backup 1 port → Source/Sink ต้องมี line port รวม 2n
+   · 1 card  : ต้องมี 2 port เสมอ (port 1 = main, port 2 = backup ในใบเดียวกัน)  → n = 1
+   · 2 card  : Working 1 ใบ + Protection 1 ใบ (ใบละ 1 port ก็ได้) · port ของสองใบต้องเท่ากัน → n = port ต่อใบ
+   Trib ↔ Line ต่อกันผ่าน backplane ในตัว chassis เดียวกัน */
+const lineRate = lb => lb ? (lb.gen === 'TNS3' ? 400 : 100) : 0;     // Gbit/s ต่อ line port
+function endInfo(tb, w, p){
+  if(!w && !p) return null;
+  let n = null, layout, backup = false;
+  if(w && p){ layout = '2card'; if(w.ports === p.ports){ n = w.ports; backup = true; } }
+  else { const c = w || p; layout = '1card'; if(c.ports >= 2){ n = Math.floor(c.ports / 2); backup = true; } }
+  const rate = lineRate(w || p);
+  return { n, rate, layout, backup, inCard: layout === '1card' && backup, cap: n ? n * rate : 0 };
+}
 
 function validate(cfg, panelId) {
   const errs  = [];
@@ -3958,6 +3965,7 @@ function validate(cfg, panelId) {
   const pts  = lb => lb ? lb.ports : 0;
   const tpts = tb => tb ? tb.ports : 0;
   const is400G = lb => lb && lb.gen === 'TNS3';
+  const srcInfo = endInfo(stb, slbW, slbP), snkInfo = endInfo(ktb, klbW, klbP);
 
   // ── R06  Source / Sink completeness ────────────────────────────────────
   if (!stb) {
@@ -3994,18 +4002,17 @@ function validate(cfg, panelId) {
       return;
     }
     const have = pts(r.lb) + pts(r.lb2);
-    const srcLb = r.path === 'W' ? slbW : slbP;
-    const ch   = Math.max(1, pts(srcLb));
+    const ch   = Math.max(1, (srcInfo && srcInfo.n) || 0);   // จำนวน wavelength ต่อเส้นทาง (n)
     const need = ch * 2;
     if (have < need) {
       const parts = [r.lb && `Slot 1 ${r.lb.sh}`, r.lb2 && `Slot 2 ${r.lb2.sh}`].filter(Boolean).join(' + ');
       errs.push({ level:'err', title:`R11 · ${r.name}: Port In/Out ไม่พอสำหรับ Regen (มี ${have} port, ต้องการ ${need} port)`,
-        body:`Regen ต้องมี port รับสัญญาณเข้า (In) และส่งออก (Out) — Source ฝั่งนี้ใช้ ${ch} line port จึงต้องการ ${ch} In + ${ch} Out = ${need} port แต่เลือกไว้ ${have} port (${parts}) แก้โดยเปลี่ยนเป็นการ์ด 2 port (เช่น N402 2×100G) หรือใส่การ์ดทั้ง Slot 1 และ Slot 2` });
+        body:`Regen ต้องมี port รับสัญญาณเข้า (In) และส่งออก (Out) — Source ฝั่งนี้ใช้ ${ch} wavelength จึงต้องการ ${ch} In + ${ch} Out = ${need} port แต่เลือกไว้ ${have} port (${parts}) แก้โดยเปลี่ยนเป็นการ์ด 2 port (เช่น N402 2×100G) หรือใส่การ์ดทั้ง Slot 1 และ Slot 2` });
       mark(rIds, 'err');
     } else if (have > need) {
       const parts2 = [r.lb && `Slot 1 ${r.lb.sh}`, r.lb2 && `Slot 2 ${r.lb2.sh}`].filter(Boolean).join(' + ');
       errs.push({ level:'warn', title:`R12 · ${r.name}: Port เกินความต้องการ (มี ${have} port, ต้องการ ${need} port)`,
-        body:`Source ฝั่งนี้ใช้ ${ch} line port → Regen ต้องการ ${ch} In + ${ch} Out = ${need} port แต่เลือกไว้ ${have} port (${parts2}) ซึ่งเกินที่ใช้จริง ${have - need} port — ลดการ์ดเพื่อประหยัดต้นทุน หรือตรวจสอบว่า Capacity ของ Source ตรงกับที่ต้องการ` });
+        body:`Source ฝั่งนี้ใช้ ${ch} wavelength → Regen ต้องการ ${ch} In + ${ch} Out = ${need} port แต่เลือกไว้ ${have} port (${parts2}) ซึ่งเกินที่ใช้จริง ${have - need} port — ลดการ์ดเพื่อประหยัดต้นทุน หรือตรวจสอบว่า Capacity ของ Source ตรงกับที่ต้องการ` });
       mark(rIds, 'warn');
     }
   });
@@ -4030,23 +4037,32 @@ function validate(cfg, panelId) {
     mark([klbPId, ktbId], 'err');
   }
 
-  // ── R04  Tributary ports ≤ Line card ports ──────────────────────────────
-  if (stb && slbW && tpts(stb) > pts(slbW) && !is400G(slbW)) {
-    errs.push({ level:'warn', title:`R04 · Source Working: Tributary ports (${tpts(stb)}) > Line ports (${pts(slbW)})`, body:'จำนวน client port ของ Tributary card มากกว่า line port ที่รองรับ อาจต้องเพิ่ม Line Board หรือเปลี่ยนเป็น 2-port variant' });
-    mark([stbId, slbWId], 'warn');
-  }
-  if (stb && slbP && tpts(stb) > pts(slbP) && !is400G(slbP)) {
-    errs.push({ level:'warn', title:`R04 · Source Protection: Tributary ports (${tpts(stb)}) > Line ports (${pts(slbP)})`, body:'Protection Line Board มี port น้อยกว่า Tributary card ควรเปลี่ยนเป็น 2-port variant' });
-    mark([stbId, slbPId], 'warn');
-  }
-  if (ktb && klbW && tpts(ktb) > pts(klbW) && !is400G(klbW)) {
-    errs.push({ level:'warn', title:`R04 · Sink Working: Tributary ports (${tpts(ktb)}) > Line ports (${pts(klbW)})`, body:'จำนวน client port ของ Tributary card มากกว่า line port ที่รองรับ' });
-    mark([ktbId, klbWId], 'warn');
-  }
-  if (ktb && klbP && tpts(ktb) > pts(klbP) && !is400G(klbP)) {
-    errs.push({ level:'warn', title:`R04 · Sink Protection: Tributary ports (${tpts(ktb)}) > Line ports (${pts(klbP)})`, body:'Protection Line Board ที่ Sink มี port น้อยกว่า Tributary card' });
-    mark([ktbId, klbPId], 'warn');
-  }
+  // ── R13 / R14 / R04  Line card ต่อ end (Source, Sink) ───────────────────
+  //   R13  1 card ต้องมี 2 port (main + backup) · R14  2 card ต้องมี port เท่ากัน
+  //   R04  ความจุ line (n × rate) ต้อง ≥ ความจุ Tributary (ต่อกันผ่าน backplane)
+  const endChecks = (side, tb, lw, lp, tbId, wId, pId) => {
+    const info = endInfo(tb, lw, lp); if (!info) return;
+    if (lw && lp && lw.ports !== lp.ports) {
+      errs.push({ level:'err', title:`R14 · ${side}: Working (${lw.sh}) กับ Protection (${lp.sh}) มี port ไม่เท่ากัน`,
+        body:'แบบ 2 card ต้องใช้การ์ดที่มี port เท่ากันทั้ง main และ protection (เช่น N402 1×100G สองใบ หรือ N402 2×100G สองใบ)' });
+      mark([wId, pId], 'err'); return;
+    }
+    if (lw && !lp && lw.ports < 2) {
+      errs.push({ level:'err', title:`R13 · ${side}: ไม่มี Backup (${lw.sh} มี 1 port และไม่ได้เลือก Protection)`,
+        body:'Line ต้องมี main + backup เสมอ: ใช้ 1 card ที่มี 2 port (เช่น N402 2×100G / N602 2×400G) หรือแยก 2 card (Working 1 ใบ + Protection 1 ใบ)' });
+      mark([wId, pId], 'err'); return;
+    }
+    if (info.n && tb) {
+      const tribCap = tb.ports * 100;
+      if (info.cap < tribCap) {
+        errs.push({ level:'err', title:`R04 · ${side}: ความจุ Line (${info.cap}G) ไม่พอรองรับ Tributary (${tribCap}G)`,
+          body:`Line ${info.n} wavelength × ${info.rate}G = ${info.cap}G แต่ ${tb.sh} มี client ${tribCap}G (Trib ต่อกับ Line ผ่าน backplane) ต้องเพิ่ม wavelength (ใช้การ์ด 2 port ทั้ง Working และ Protection) หรือเปลี่ยนเป็น line ที่เร็วกว่า` });
+        mark([tbId, wId, pId], 'err');
+      }
+    }
+  };
+  endChecks('Source', stb, slbW, slbP, stbId, slbWId, slbPId);
+  endChecks('Sink',   ktb, klbW, klbP, ktbId, klbWId, klbPId);
 
   // ── R07  Working vs Protection gen must match at Source & Sink ──────────
   if (slbW && slbP && gen(slbW) !== gen(slbP)) {
@@ -4058,12 +4074,22 @@ function validate(cfg, panelId) {
     mark([klbWId, klbPId], 'err');
   }
 
-  // ── R03  Source total ports (W+P) must equal Sink total ports (W+P) ────
-  const srcTotal  = pts(slbW) + pts(slbP);
-  const sinkTotal = pts(klbW) + pts(klbP);
-  if ((slbW || slbP) && (klbW || klbP) && srcTotal !== sinkTotal) {
-    errs.push({ level:'err', title:'R03 · Port Count Mismatch: Source vs Sink', body:`Source รวม ${srcTotal} port (Working ${pts(slbW)} + Protection ${pts(slbP)}), Sink รวม ${sinkTotal} port (Working ${pts(klbW)} + Protection ${pts(klbP)}) — ต้องเท่ากัน` });
-    mark([slbWId, slbPId, klbWId, klbPId], 'err');
+  // ── R03  Source ↔ Sink ต้องสมมาตร (service เดียวกันทั้งสองฝั่ง) ─────────
+  if (srcInfo && snkInfo && srcInfo.n && snkInfo.n) {
+    if (srcInfo.n !== snkInfo.n || srcInfo.rate !== snkInfo.rate) {
+      errs.push({ level:'err', title:`R03 · Source ≠ Sink: Source ${srcInfo.n}×${srcInfo.rate}G, Sink ${snkInfo.n}×${snkInfo.rate}G`,
+        body:'จำนวน wavelength และความเร็ว line ต่อ port ของ Source กับ Sink ต้องเท่ากัน' });
+      mark([slbWId, slbPId, klbWId, klbPId], 'err');
+    } else if (srcInfo.layout !== snkInfo.layout) {
+      errs.push({ level:'warn', title:'R03 · Source กับ Sink ใช้รูปแบบ Line ไม่เหมือนกัน (1 card vs 2 card)',
+        body:'ความจุเท่ากันจึงใช้งานได้ แต่ปกติควรใช้รูปแบบเดียวกันทั้งสองฝั่งเพื่อให้ spare และการดูแลง่าย' });
+      mark([slbWId, slbPId, klbWId, klbPId], 'warn');
+    }
+  }
+  if (stb && ktb && stb.ports !== ktb.ports) {
+    errs.push({ level:'err', title:`R03 · Tributary ไม่เท่ากัน: Source ${stb.ports} port, Sink ${ktb.ports} port`,
+      body:'Service ที่ส่งต้องเท่ากันทั้งสองฝั่ง จำนวน client port ของ Source และ Sink ต้องตรงกัน' });
+    mark([stbId, ktbId], 'err');
   }
 
   // ── R10  End-to-end path gen consistency (Working) ──────────────────────
@@ -4083,24 +4109,6 @@ function validate(cfg, panelId) {
   if (pGens.length > 1) {
     errs.push({ level:'err', title:'R10 · Protection Path: ผสม Generation', body:`Protection path มีทั้ง ${pGens.join(' และ ')} ต้องใช้ series เดียวกันตลอด` });
     mark([slbPId, ...regenProtection.flatMap(r => [r.id, r.id2]), klbPId], 'err');
-  }
-
-  // ── R08  T404 needs adequate line capacity ──────────────────────────────
-  if (stb && stb.ports === 4 && slbW && !is400G(slbW) && pts(slbW) < 2) {
-    errs.push({ level:'warn', title:'R08 · T404 (4-port) + N402 1×100G Working (Source)', body:'T404 มี 4 client port แต่ N402 1×100G รองรับได้แค่ 1 working channel ควรใช้ N402 2×100G หรือ N602 2×400G' });
-    mark([stbId, slbWId], 'warn');
-  }
-  if (stb && stb.ports === 4 && slbP && !is400G(slbP) && pts(slbP) < 2) {
-    errs.push({ level:'warn', title:'R08 · T404 (4-port) + N402 1×100G Protection (Source)', body:'T404 มี 4 client port แต่ N402 1×100G Protection รองรับได้แค่ 1 channel ควรใช้ N402 2×100G หรือ N602 2×400G' });
-    mark([stbId, slbPId], 'warn');
-  }
-  if (ktb && ktb.ports === 4 && klbW && !is400G(klbW) && pts(klbW) < 2) {
-    errs.push({ level:'warn', title:'R08 · T404 (4-port) + N402 1×100G Working (Sink)', body:'T404 มี 4 client port แต่ N402 1×100G รองรับได้แค่ 1 working channel ที่ Sink' });
-    mark([ktbId, klbWId], 'warn');
-  }
-  if (ktb && ktb.ports === 4 && klbP && !is400G(klbP) && pts(klbP) < 2) {
-    errs.push({ level:'warn', title:'R08 · T404 (4-port) + N402 1×100G Protection (Sink)', body:'T404 มี 4 client port แต่ N402 1×100G Protection รองรับได้แค่ 1 channel ที่ Sink' });
-    mark([ktbId, klbPId], 'warn');
   }
 
   // ── R02  Each regen gen must match its path Source gen ──────────────────
@@ -4911,14 +4919,14 @@ function rmInit(n){
       return groups.length > 1 ? `<optgroup label="${RM_BORDER[gk].label}">${os}</optgroup>` : os;
     }).join('');
     return `<label for="rm${n}-${side}sel">จุด ${role} — ${groups.length > 1 ? 'Border' : RM_BORDER[groups[0]].label}</label>` +
-      `<select id="rm${n}-${side}sel" onchange="updRouteMaps()"><option value="">— เลือกจุด —</option>${opts}</select>`;
+      `<select id="rm${n}-${side}sel" data-synced="" onchange="rmPickBorder(${n},'${side}',this)"><option value="">— เลือกจุด —</option>${opts}</select>`;
   };
   const rsel = (path, title) => {
     const cfg = c[path]; if(!cfg) return '';
     const cells = cfg.ids.map((id, i) => `<div><label for="rm${n}-${path}${i}">Regen ${rmLetter(id)}</label>` +
-      `<select id="rm${n}-${path}${i}" onchange="updRouteMaps()"><option value="">— ไม่ระบุ —</option>` +
+      `<select id="rm${n}-${path}${i}" data-synced="" onchange="rmPickRegen(${n},'${path}',${i},this)"><option value="">— ไม่ระบุ —</option>` +
       cfg.list.map(k => `<option value="${escHtml(k)}">${escHtml(k)}${RM_REGEN[k] ? (RM_REGEN[k][2] ? ' (ประมาณ)' : '') : ' (ยังไม่มีพิกัด)'}</option>`).join('') + '</select></div>').join('');
-    return `<div class="rm-sel-title">${title}</div><div class="rm-sel-grid">${cells}</div>`;
+    return `<div class="rm-sel-title">${title}</div><div class="rm-sel-grid">${cells}</div><div style="font-size:11px;color:var(--txt3);margin:-2px 0 8px">เลือก Regen แล้วชื่อจะถูกใส่ใน Configuration › Site Name ให้อัตโนมัติ</div>`;
   };
   const selects = bsel('s', c.src, 'SOURCE') + bsel('k', c.snk, 'SINK') + rsel('w', 'Regen — Working (Main)') + rsel('p', 'Regen — Protection');
   /* 3 คอลัมน์: แผนที่ | legend (Source … ปุ่มซูม) | dropdown (Border / Regen) — Option ที่ไม่มี dropdown เหลือ 2 คอลัมน์ */
@@ -5044,6 +5052,36 @@ function rmRender(n){
   if(lg) lg.innerHTML = row(S, 1) + regens.map(regenRow).join('') + row(K, 2) + routeRows;
   if(zb){ zb.hidden = auto.whole; zb.textContent = full ? '🔍 ซูมตามเส้นทาง' : '🗺 ดูทั้งประเทศ'; }
 }
+/* เลือก Regen ที่ Route Map → ใส่ชื่อลงช่อง Site Name ของ Regen นั้นใน Configuration
+   · เลือก "ไม่ระบุ" → ล้างช่อง Site Name เฉพาะเมื่อค่าในช่องยังเป็นชื่อที่ระบบใส่ให้ (ไม่ลบชื่อที่ผู้ใช้พิมพ์เอง) */
+/* เลือกจุด Border (SOURCE/SINK) ที่ Route Map → ใส่ชื่อ (อังกฤษ) ลงช่อง Site Name ของ Source/Sink ใน Configuration
+   · เลือก "— เลือกจุด —" → ล้างช่องเฉพาะเมื่อค่าในช่องยังเป็นชื่อที่ระบบใส่ให้ (ไม่ลบชื่อที่ผู้ใช้พิมพ์เอง) */
+function rmPickBorder(n, side, sel){
+  try{
+    const inp = g(RM_OPTS[n].pfx + (side === 's' ? '-sname' : '-kname'));
+    if(inp){
+      const [gk, i] = String(sel.value || '').split(':');
+      const pt = (RM_BORDER[gk] && RM_BORDER[gk].pts[+i]) || null;
+      const prev = sel.dataset.synced || '';
+      if(pt){ inp.value = pt[1]; sel.dataset.synced = pt[1]; }
+      else if(prev && inp.value === prev){ inp.value = ''; sel.dataset.synced = ''; }
+      inp.dispatchEvent(new Event('input', { bubbles:true }));
+    }
+  }catch(_){ /* isolated */ }
+  updRouteMaps();
+}
+function rmPickRegen(n, path, i, sel){
+  try{
+    const id = RM_OPTS[n][path].ids[i], inp = g(id);
+    if(inp){
+      const prev = sel.dataset.synced || '';
+      if(sel.value){ inp.value = sel.value; sel.dataset.synced = sel.value; }
+      else if(prev && inp.value === prev){ inp.value = ''; sel.dataset.synced = ''; }
+      inp.dispatchEvent(new Event('input', { bubbles:true }));   // ให้ upd() อัปเดต Topology / BOM
+    }
+  }catch(_){ /* isolated */ }
+  updRouteMaps();
+}
 function updRouteMaps(){ [1, 2, 3, 4, 5].forEach(n => { try{ rmRender(n); }catch(_){ /* isolated */ } }); }
 
 /* ── AUTHENTICATION ──────────────────────────── */
@@ -5129,6 +5167,13 @@ function updRouteMaps(){ [1, 2, 3, 4, 5].forEach(n => { try{ rmRender(n); }catch
         <div class="guide-cards">
           <div class="guide-card">
             <div class="guide-card-top">
+              <span class="guide-card-badge" style="background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)">BKK-South(Border)</span>
+            </div>
+            <div class="guide-card-name">Source › 4 Regen › Sink</div>
+            <div class="guide-card-desc">Working ผ่าน Regen A/B (Regen B ไม่จำเป็นต้องมีถ้า OSNR ผ่าน), Protection ผ่าน Regen C/D · รองรับ Link ระยะไกลที่ต้องการ Redundancy สูง</div>
+          </div>
+          <div class="guide-card">
+            <div class="guide-card-top">
               <span class="guide-card-badge" style="background:var(--blue-bg);color:var(--blue2);border:1px solid var(--blue-bd)">BKK-NorthEast(Border)</span>
             </div>
             <div class="guide-card-name">Source › 2 Regen › Sink</div>
@@ -5140,13 +5185,6 @@ function updRouteMaps(){ [1, 2, 3, 4, 5].forEach(n => { try{ rmRender(n); }catch
             </div>
             <div class="guide-card-name">Source › 2 Regen › Sink</div>
             <div class="guide-card-desc">โครงสร้างเดียวกับ BKK-NorthEast(Border) (Regen A = Working, Regen B = Protection) · ต่างกันที่ Route Map ซึ่งปลายทางอยู่ที่ Border ภาคเหนือ (เชียงของ / แม่สาย)</div>
-          </div>
-          <div class="guide-card">
-            <div class="guide-card-top">
-              <span class="guide-card-badge" style="background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)">BKK-South(Border)</span>
-            </div>
-            <div class="guide-card-name">Source › 4 Regen › Sink</div>
-            <div class="guide-card-desc">Working ผ่าน Regen A/B, Protection ผ่าน Regen C/D · รองรับ Link ระยะไกลที่ต้องการ Redundancy สูง</div>
           </div>
           <div class="guide-card">
             <div class="guide-card-top">
@@ -5295,7 +5333,7 @@ function updRouteMaps(){ [1, 2, 3, 4, 5].forEach(n => { try{ rmRender(n); }catch
       bar.className = 'cap-bar';
       bar.innerHTML = '<div class="cap-title">⚡ Capacity</div>' +
         '<select class="cap-sel" aria-label="Capacity preset">' +
-        '<option value="">— กำหนดเอง (Manual) —</option><option>100G</option><option>200G</option><option>400G</option></select>' +
+        '<option value="">— กำหนดเอง (Manual) —</option><option selected>100G</option><option>200G</option><option>400G</option></select>' +
         '<div class="cap-note">เลือกแล้วระบบจะเลือก Tributary + Line Board ให้ทุกไซต์ · ปรับแก้เองต่อได้</div>';
       card.insertBefore(bar, card.firstChild);
       var cs = bar.querySelector('.cap-sel'), note = bar.querySelector('.cap-note');
@@ -5309,6 +5347,7 @@ function updRouteMaps(){ [1, 2, 3, 4, 5].forEach(n => { try{ rmRender(n); }catch
         re.hidden = !edited;
       }
       var edited = false;
+      cs.value = '100G'; setNote();   // ค่าเริ่มต้นของทุก Option = 100G (ตรงกับการ์ด default)
       cs.addEventListener('change', function(){
         edited = false; setNote();
         if(cs.value) apply(card, cs.value);
